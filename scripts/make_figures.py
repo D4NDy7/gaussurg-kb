@@ -223,9 +223,8 @@ def ako_tree(app: KnowledgeApp) -> None:
     save(fig, "fig2_ako_tree.png")
 
 
-def scenario_scheme(app: KnowledgeApp) -> None:
-    """Схема сценария: основная цепочка сверху вниз и нетипичные ветви."""
-    scenario = app.scenario.scenarios()[0]
+def scenario_scheme(app: KnowledgeApp, scenario, name: str, title: str) -> None:
+    """Схема фрейм-сценария: основная цепочка сверху вниз и нетипичные ветви."""
     scenes = app.scenario.scenes(scenario)
     typical = [
         scene
@@ -266,13 +265,9 @@ def scenario_scheme(app: KnowledgeApp) -> None:
             )
     ax.set_xlim(-2.6, 7.0)
     ax.set_ylim(-len(typical) * 1.25 - 0.4, 0.7)
-    ax.set_title(
-        "Рисунок 3 — Фрейм-сценарий «Сквозной прогон эксперимента»: "
-        "зелёные сцены — основной путь, красный пунктир выбирает продукция",
-        fontsize=11,
-    )
+    ax.set_title(title, fontsize=11)
     ax.axis("off")
-    save(fig, "fig3_scenario.png")
+    save(fig, name)
 
 
 def metrics_curve() -> None:
@@ -418,13 +413,26 @@ def screens_overview() -> None:
 
 def main() -> None:
     app = KnowledgeApp(auto_save=False)
+    scenarios = {app.store.label(s): s for s in app.scenario.scenarios()}
     print("Рисунки:")
     semantic_fragment(app)
     ako_tree(app)
-    scenario_scheme(app)
+    scenario_scheme(
+        app,
+        scenarios["Сквозной прогон эксперимента"],
+        "fig3_scenario.png",
+        "Рисунок 3 — Фрейм-сценарий «Сквозной прогон эксперимента»: "
+        "зелёные сцены — основной путь, красный пунктир выбирает продукция",
+    )
     metrics_curve()
     control_curves()
     screens_overview()
+    scenario_scheme(
+        app,
+        scenarios["Реконструкция и клиническая приёмка кейса"],
+        "fig7_clinical_scenario.png",
+        "Рисунок 7 — Фрейм-сценарий «Реконструкция и клиническая приёмка кейса»",
+    )
     print(f"Готово: {FIGURES}")
 
 

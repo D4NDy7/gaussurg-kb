@@ -309,7 +309,11 @@ def main() -> None:
         "Перед исполнением сценария удалено выведенных триплетов: "
         f"{removed_before}. Теперь каждое правило срабатывает в своей сцене.",
     )
-    scenario = app.scenario.scenarios()[0]
+    scenario = next(
+        s
+        for s in app.scenario.scenarios()
+        if app.store.label(s) == "Сквозной прогон эксперимента"
+    )
     run = app.scenario.start(scenario)
     log_lines = [f"СЦЕНАРИЙ: {app.store.label(scenario)}", f"Экземпляр прогона: {run}", ""]
     answered = False
@@ -376,6 +380,50 @@ def main() -> None:
                 ),
             }
         )
+
+    # ------------------------------------------------------------------
+    # 6b. Второй сценарий: реконструкция и клиническая приёмка
+    # ------------------------------------------------------------------
+    clinical = next(
+        s
+        for s in app.scenario.scenarios()
+        if app.store.label(s) == "Реконструкция и клиническая приёмка кейса"
+    )
+    app.reset_derived()
+    clinical_run = app.scenario.start(clinical)
+    clinical_lines = [
+        f"СЦЕНАРИЙ: {app.store.label(clinical)}",
+        f"Экземпляр прогона: {clinical_run}",
+        "",
+    ]
+    answered_clinical = False
+    for _ in range(25):
+        step_result = app.scenario.step(clinical_run)
+        clinical_lines.append(
+            f"Шаг: {step_result.scene_label} | предусловие: "
+            f"{step_result.precondition_ok} | правила: "
+            f"{', '.join(step_result.fired) or '—'} | переход: "
+            f"{step_result.next_label or '—'}"
+        )
+        if step_result.question is not None and not answered_clinical:
+            clinical_lines.append(f"    ВОПРОС: {step_result.question['question']}")
+            clinical_lines.append("    ОТВЕТ: true")
+            app.scenario.answer(clinical_run, "true")
+            answered_clinical = True
+            continue
+        if step_result.finished:
+            break
+    write("10_clinical_scenario.txt", "\n".join(clinical_lines))
+    sections.append(
+        {
+            "title": "6b. Исполнение сценария метода реконструкции",
+            "detail": (
+                "Сценарий «Реконструкция и клиническая приёмка кейса» пройден по шагам: "
+                "плотность поля, дрейф позы, синтез ракурсов, клиническая приёмка и "
+                "приёмка хирурга. Решения вынесли R26–R33."
+            ),
+        }
+    )
 
     # ------------------------------------------------------------------
     # 7. Обратный вывод от гипотезы
