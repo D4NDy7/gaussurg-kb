@@ -13,3 +13,6 @@ logs/*.log
 logs/trace_*.txt
 logs/trace_*.json
 logs/journal.txt
+
+# временные файлы Word
+~$*
