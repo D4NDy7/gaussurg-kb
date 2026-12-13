@@ -1,6 +1,7 @@
 # временные файлы
 .tmp/
 data/
+pytest-cache-files-*/
 __pycache__/
 *.pyc
 .pytest_cache/
