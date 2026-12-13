@@ -1,347 +1,253 @@
-# =====================================================================
-#  GaussSurg KB - граф urn:kb:shapes
-#  Формы SHACL: типы слотов, диапазоны значений, обязательность.
-#  pySHACL проверяет их при каждом добавлении или изменении фрейма.
-# =====================================================================
-
-@prefix sg:   <http://example.org/gaussurg#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix sg: <http://example.org/gaussurg#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# --- Любая стадия: окружение, таймаут, кэшируемость ---
-sg:StageShape a sh:NodeShape ;
-    rdfs:label "Форма стадии"@ru ;
-    sh:targetClass sg:Stage ;
-    sh:property [
-        sh:path sg:stageEnv ;
-        sh:datatype xsd:string ;
-        sh:pattern "^(mlops|surgsplat|freesurgs)$" ;
-        sh:minCount 1 ;
-        sh:message "Стадия запускается только в окружении mlops, surgsplat или freesurgs"@ru
-    ] ;
-    sh:property [
-        sh:path sg:stageTimeoutS ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 600 ;
-        sh:maxInclusive 21600 ;
-        sh:message "Таймаут стадии должен быть от 600 до 21600 секунд"@ru
-    ] ;
-    sh:property [
-        sh:path sg:stageCacheable ;
-        sh:datatype xsd:boolean ;
-        sh:message "Признак кэшируемости задаётся логическим значением"@ru
-    ] .
-
-# --- prepare: минимум кадров ---
-sg:PrepareStageShape a sh:NodeShape ;
-    rdfs:label "Форма стадии подготовки кадров"@ru ;
-    sh:targetClass sg:PrepareStage ;
-    sh:property [
-        sh:path sg:framesUsed ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 8 ;
-        sh:maxInclusive 5000 ;
-        sh:minCount 1 ;
-        sh:message "Стадия prepare требует не менее 8 кадров, иначе прогон останавливается"@ru
-    ] ;
-    sh:property [
-        sh:path sg:framesTotal ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 8 ;
-        sh:message "Клип короче 8 кадров не пригоден для реконструкции"@ru
-    ] .
-
-# --- convert: контракт данных ---
-sg:ConvertStageShape a sh:NodeShape ;
-    rdfs:label "Форма стадии конвертации"@ru ;
-    sh:targetClass sg:ConvertStage ;
-    sh:property [
-        sh:path sg:flowFiles ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 0 ;
-        sh:message "Число файлов оптического потока не может быть отрицательным"@ru
-    ] ;
-    sh:property [
-        sh:path sg:sceneId ;
-        sh:datatype xsd:string ;
-        sh:pattern "^[0-9]+$" ;
-        sh:message "Номер сцены задаётся цифрами"@ru
-    ] ;
-    sh:property [
-        sh:path sg:dataId ;
-        sh:datatype xsd:string ;
-        sh:pattern "^[0-9]+$" ;
-        sh:message "Номер данных задаётся цифрами"@ru
-    ] .
-
-# --- train: диапазон итераций (указатель R) ---
-sg:TrainStageShape a sh:NodeShape ;
-    rdfs:label "Форма стадии обучения"@ru ;
-    sh:targetClass sg:TrainStage ;
-    sh:property [
-        sh:path sg:iterations ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 1000 ;
-        sh:maxInclusive 100000 ;
-        sh:message "Число итераций обучения должно быть от 1000 до 100000"@ru
-    ] ;
-    sh:property [
-        sh:path sg:shDegree ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 3 ;
-        sh:message "Степень сферических гармоник sh_degree не может превышать 3"@ru
-    ] ;
-    sh:property [
-        sh:path sg:seed ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 0 ;
-        sh:message "Зерно генератора задаётся целым числом"@ru
-    ] ;
-    sh:property [
-        sh:path sg:trainDurationS ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:message "Время обучения не может быть отрицательным"@ru
-    ] .
-
-# --- evaluate: метрики в физических пределах ---
-sg:EvaluateStageShape a sh:NodeShape ;
-    rdfs:label "Форма стадии оценки"@ru ;
-    sh:targetClass sg:EvaluateStage ;
-    sh:property [
-        sh:path sg:evalInterval ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 500 ;
-        sh:maxInclusive 20000 ;
-        sh:message "Интервал сетки оценки должен быть от 500 до 20000 итераций"@ru
-    ] ;
-    sh:property [
-        sh:path sg:finalPsnr ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 5 ;
-        sh:maxInclusive 60 ;
-        sh:message "PSNR измеряется в диапазоне 5-60 дБ"@ru
-    ] ;
-    sh:property [
-        sh:path sg:finalSsim ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 1 ;
-        sh:message "SSIM задаётся числом от 0 до 1"@ru
-    ] ;
-    sh:property [
-        sh:path sg:finalLpips ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 1 ;
-        sh:message "LPIPS задаётся числом от 0 до 1"@ru
-    ] ;
-    sh:property [
-        sh:path sg:metricsPoints ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 0 ;
-        sh:message "Число точек метрик не может быть отрицательным"@ru
-    ] .
-
-# --- register: политика продвижения ---
-sg:RegisterStageShape a sh:NodeShape ;
-    rdfs:label "Форма стадии регистрации"@ru ;
-    sh:targetClass sg:RegisterStage ;
-    sh:property [
-        sh:path sg:minDelta ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 1 ;
-        sh:message "Порог min_delta должен лежать в диапазоне 0-1"@ru
-    ] ;
-    sh:property [
-        sh:path sg:modelName ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "Не задано имя модели в реестре"@ru
-    ] ;
-    sh:property [
-        sh:path sg:championMetric ;
-        sh:datatype xsd:string ;
-        sh:in ( "psnr" "ssim" "lpips" ) ;
-        sh:message "Метрикой продвижения может быть только psnr, ssim или lpips"@ru
-    ] ;
-    sh:property [
-        sh:path sg:higherIsBetter ;
-        sh:datatype xsd:boolean ;
-        sh:message "Направление метрики задаётся логическим значением"@ru
-    ] .
-
-# --- версия модели: обязательное основание решения ---
-sg:ModelVersionShape a sh:NodeShape ;
-    rdfs:label "Форма версии модели"@ru ;
-    sh:targetClass sg:ModelVersion ;
-    sh:property [
-        sh:path sg:versionNumber ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 1 ;
-        sh:minCount 1 ;
-        sh:message "Номер версии модели начинается с единицы"@ru
-    ] ;
-    sh:property [
-        sh:path sg:promotionReason ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "Версия обязана иметь основание решения о продвижении"@ru
-    ] ;
-    sh:property [
-        sh:path sg:promoted ;
-        sh:datatype xsd:boolean ;
-        sh:message "Признак продвижения задаётся логическим значением"@ru
-    ] ;
-    sh:property [
-        sh:path sg:modelPsnr ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 5 ;
-        sh:maxInclusive 60 ;
-        sh:message "PSNR версии измеряется в диапазоне 5-60 дБ"@ru
-    ] ;
-    sh:property [
-        sh:path sg:supervisorApproved ;
-        sh:datatype xsd:boolean ;
-        sh:message "Признак утверждения руководителем задаётся логическим значением"@ru
-    ] .
-
-# --- клип: лицензия и кадры ---
-sg:ClipArtifactShape a sh:NodeShape ;
-    rdfs:label "Форма клипа операции"@ru ;
-    sh:targetClass sg:ClipArtifact ;
-    sh:property [
-        sh:path sg:clipFrames ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 8 ;
-        sh:message "Клип обязан содержать не менее 8 кадров"@ru
-    ] ;
-    sh:property [
-        sh:path sg:clipResolution ;
-        sh:datatype xsd:string ;
-        sh:pattern "^[0-9]{3,5}x[0-9]{3,5}$" ;
-        sh:message "Разрешение клипа задаётся в виде ШИРИНАxВЫСОТА, например 854x480"@ru
-    ] ;
-    sh:property [
-        sh:path sg:clipLicense ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "У клипа должна быть указана лицензия"@ru
-    ] .
-
-# --- алиас champion ---
 sg:ChampionAliasShape a sh:NodeShape ;
     rdfs:label "Форма алиаса champion"@ru ;
-    sh:targetClass sg:ChampionAlias ;
-    sh:property [
-        sh:path sg:aliasVersion ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 1 ;
-        sh:minCount 1 ;
-        sh:message "Алиас champion обязан указывать версию модели"@ru
-    ] .
+    sh:property [ sh:datatype xsd:integer ;
+            sh:message "Алиас champion обязан указывать версию модели"@ru ;
+            sh:minCount 1 ;
+            sh:minInclusive 1 ;
+            sh:path sg:aliasVersion ] ;
+    sh:targetClass sg:ChampionAlias .
 
-# --- роль участника ---
-sg:ParticipantRoleShape a sh:NodeShape ;
-    rdfs:label "Форма роли участника"@ru ;
-    sh:targetClass sg:ParticipantRole ;
-    sh:property [
-        sh:path sg:fullName ;
-        sh:datatype xsd:string ;
-        sh:minCount 1 ;
-        sh:message "У роли участника должно быть указано ФИО"@ru
-    ] .
+sg:ClipArtifactShape a sh:NodeShape ;
+    rdfs:label "Форма клипа операции"@ru ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:message "Клип обязан содержать не менее 8 кадров"@ru ;
+            sh:minInclusive 8 ;
+            sh:path sg:clipFrames ],
+        [ sh:datatype xsd:string ;
+            sh:message "Разрешение клипа задаётся в виде ШИРИНАxВЫСОТА, например 854x480"@ru ;
+            sh:path sg:clipResolution ;
+            sh:pattern "^[0-9]{3,5}x[0-9]{3,5}$" ],
+        [ sh:datatype xsd:string ;
+            sh:message "У клипа должна быть указана лицензия"@ru ;
+            sh:minCount 1 ;
+            sh:path sg:clipLicense ] ;
+    sh:targetClass sg:ClipArtifact .
 
-# --- прогон: доля кэша ---
-sg:RunInstanceShape a sh:NodeShape ;
-    rdfs:label "Форма прогона эксперимента"@ru ;
-    sh:targetClass sg:RunInstance ;
-    sh:property [
-        sh:path sg:runCacheShare ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 1 ;
-        sh:message "Доля кэшированных стадий задаётся числом от 0 до 1"@ru
-    ] .
+sg:ConvertStageShape a sh:NodeShape ;
+    rdfs:label "Форма стадии конвертации"@ru ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:message "Число файлов оптического потока не может быть отрицательным"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:flowFiles ],
+        [ sh:datatype xsd:string ;
+            sh:message "Номер сцены задаётся цифрами"@ru ;
+            sh:path sg:sceneId ;
+            sh:pattern "^[0-9]+$" ],
+        [ sh:datatype xsd:string ;
+            sh:message "Номер данных задаётся цифрами"@ru ;
+            sh:path sg:dataId ;
+            sh:pattern "^[0-9]+$" ] ;
+    sh:targetClass sg:ConvertStage .
 
-# =====================================================================
-#  ФОРМЫ SHACL ДЛЯ МЕТОДА РЕКОНСТРУКЦИИ
-# =====================================================================
+sg:EvaluateStageShape a sh:NodeShape ;
+    rdfs:label "Форма стадии оценки"@ru ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:maxInclusive 20000 ;
+            sh:message "Интервал сетки оценки должен быть от 500 до 20000 итераций"@ru ;
+            sh:minInclusive 500 ;
+            sh:path sg:evalInterval ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 60 ;
+            sh:message "PSNR измеряется в диапазоне 5-60 дБ"@ru ;
+            sh:minInclusive 5 ;
+            sh:path sg:finalPsnr ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 1 ;
+            sh:message "SSIM задаётся числом от 0 до 1"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:finalSsim ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 1 ;
+            sh:message "LPIPS задаётся числом от 0 до 1"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:finalLpips ],
+        [ sh:datatype xsd:integer ;
+            sh:message "Число точек метрик не может быть отрицательным"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:metricsPoints ] ;
+    sh:targetClass sg:EvaluateStage .
+
 sg:GaussianFieldShape a sh:NodeShape ;
     rdfs:label "Форма модели поля гауссиан"@ru ;
-    sh:targetClass sg:GaussianFieldAsset ;
-    sh:property [
-        sh:path sg:gaussianCount ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 1000 ;
-        sh:maxInclusive 2000000 ;
-        sh:minCount 1 ;
-        sh:message "Число гауссовых примитивов должно быть от 1000 до 2 000 000"@ru
-    ] ;
-    sh:property [
-        sh:path sg:densifyThreshold ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 0.01 ;
-        sh:message "Порог денсификации лежит в диапазоне 0-0.01"@ru
-    ] .
+    sh:property [ sh:datatype xsd:integer ;
+            sh:maxInclusive 2000000 ;
+            sh:message "Число гауссовых примитивов должно быть от 1000 до 2 000 000"@ru ;
+            sh:minCount 1 ;
+            sh:minInclusive 1000 ;
+            sh:path sg:gaussianCount ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 0.01 ;
+            sh:message "Порог денсификации лежит в диапазоне 0-0.01"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:densifyThreshold ] ;
+    sh:targetClass sg:GaussianFieldAsset .
 
-sg:RenderViewShape a sh:NodeShape ;
-    rdfs:label "Форма синтезированного ракурса"@ru ;
-    sh:targetClass sg:RenderViewAsset ;
-    sh:property [
-        sh:path sg:viewPsnr ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 5 ;
-        sh:maxInclusive 60 ;
-        sh:message "PSNR ракурса измеряется в диапазоне 5-60 дБ"@ru
-    ] ;
-    sh:property [
-        sh:path sg:viewAngleDeg ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 180 ;
-        sh:message "Угол ракурса задаётся от 0 до 180 градусов"@ru
-    ] .
+sg:ModelVersionShape a sh:NodeShape ;
+    rdfs:label "Форма версии модели"@ru ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:message "Номер версии модели начинается с единицы"@ru ;
+            sh:minCount 1 ;
+            sh:minInclusive 1 ;
+            sh:path sg:versionNumber ],
+        [ sh:datatype xsd:string ;
+            sh:message "Версия обязана иметь основание решения о продвижении"@ru ;
+            sh:minCount 1 ;
+            sh:path sg:promotionReason ],
+        [ sh:datatype xsd:boolean ;
+            sh:message "Признак продвижения задаётся логическим значением"@ru ;
+            sh:path sg:promoted ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 60 ;
+            sh:message "PSNR версии измеряется в диапазоне 5-60 дБ"@ru ;
+            sh:minInclusive 5 ;
+            sh:path sg:modelPsnr ],
+        [ sh:datatype xsd:boolean ;
+            sh:message "Признак утверждения руководителем задаётся логическим значением"@ru ;
+            sh:path sg:supervisorApproved ] ;
+    sh:targetClass sg:ModelVersion .
+
+sg:ParticipantRoleShape a sh:NodeShape ;
+    rdfs:label "Форма роли участника"@ru ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "У роли участника должно быть указано ФИО"@ru ;
+            sh:minCount 1 ;
+            sh:path sg:fullName ] ;
+    sh:targetClass sg:ParticipantRole .
 
 sg:PoseInitializerShape a sh:NodeShape ;
     rdfs:label "Форма модуля инициализации поз"@ru ;
-    sh:targetClass sg:PoseInitializerModule ;
-    sh:property [
-        sh:path sg:poseDriftDeg ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 10 ;
-        sh:message "Дрейф позы измеряется в диапазоне 0-10 градусов"@ru
-    ] .
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 10 ;
+            sh:message "Дрейф позы измеряется в диапазоне 0-10 градусов"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:poseDriftDeg ] ;
+    sh:targetClass sg:PoseInitializerModule .
+
+sg:PrepareStageShape a sh:NodeShape ;
+    rdfs:label "Форма стадии подготовки кадров"@ru ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:maxInclusive 5000 ;
+            sh:message "Стадия prepare требует не менее 8 кадров, иначе прогон останавливается"@ru ;
+            sh:minCount 1 ;
+            sh:minInclusive 8 ;
+            sh:path sg:framesUsed ],
+        [ sh:datatype xsd:integer ;
+            sh:message "Клип короче 8 кадров не пригоден для реконструкции"@ru ;
+            sh:minInclusive 8 ;
+            sh:path sg:framesTotal ] ;
+    sh:targetClass sg:PrepareStage .
+
+sg:RegisterStageShape a sh:NodeShape ;
+    rdfs:label "Форма стадии регистрации"@ru ;
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 1 ;
+            sh:message "Порог min_delta должен лежать в диапазоне 0-1"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:minDelta ],
+        [ sh:datatype xsd:string ;
+            sh:message "Не задано имя модели в реестре"@ru ;
+            sh:minCount 1 ;
+            sh:path sg:modelName ],
+        [ sh:datatype xsd:string ;
+            sh:in ( "psnr" "ssim" "lpips" ) ;
+            sh:message "Метрикой продвижения может быть только psnr, ssim или lpips"@ru ;
+            sh:path sg:championMetric ],
+        [ sh:datatype xsd:boolean ;
+            sh:message "Направление метрики задаётся логическим значением"@ru ;
+            sh:path sg:higherIsBetter ] ;
+    sh:targetClass sg:RegisterStage .
 
 sg:RenderModuleShape a sh:NodeShape ;
     rdfs:label "Форма рендерера"@ru ;
-    sh:targetClass sg:RenderModule ;
-    sh:property [
-        sh:path sg:renderFps ;
-        sh:datatype xsd:decimal ;
-        sh:minInclusive 1 ;
-        sh:maxInclusive 120 ;
-        sh:message "Скорость рендера должна быть от 1 до 120 кадров в секунду"@ru
-    ] .
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 120 ;
+            sh:message "Скорость рендера должна быть от 1 до 120 кадров в секунду"@ru ;
+            sh:minInclusive 1 ;
+            sh:path sg:renderFps ] ;
+    sh:targetClass sg:RenderModule .
+
+sg:RenderViewShape a sh:NodeShape ;
+    rdfs:label "Форма синтезированного ракурса"@ru ;
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 60 ;
+            sh:message "PSNR ракурса измеряется в диапазоне 5-60 дБ"@ru ;
+            sh:minInclusive 5 ;
+            sh:path sg:viewPsnr ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 180 ;
+            sh:message "Угол ракурса задаётся от 0 до 180 градусов"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:viewAngleDeg ] ;
+    sh:targetClass sg:RenderViewAsset .
+
+sg:RunInstanceShape a sh:NodeShape ;
+    rdfs:label "Форма прогона эксперимента"@ru ;
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 1 ;
+            sh:message "Доля кэшированных стадий задаётся числом от 0 до 1"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:runCacheShare ] ;
+    sh:targetClass sg:RunInstance .
+
+sg:StageShape a sh:NodeShape ;
+    rdfs:label "Форма стадии"@ru ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "Стадия запускается только в окружении mlops, surgsplat или freesurgs"@ru ;
+            sh:minCount 1 ;
+            sh:path sg:stageEnv ;
+            sh:pattern "^(mlops|surgsplat|freesurgs)$" ],
+        [ sh:datatype xsd:integer ;
+            sh:maxInclusive 21600 ;
+            sh:message "Таймаут стадии должен быть от 600 до 21600 секунд"@ru ;
+            sh:minInclusive 600 ;
+            sh:path sg:stageTimeoutS ],
+        [ sh:datatype xsd:boolean ;
+            sh:message "Признак кэшируемости задаётся логическим значением"@ru ;
+            sh:path sg:stageCacheable ] ;
+    sh:targetClass sg:Stage .
+
+sg:TrainStageShape a sh:NodeShape ;
+    rdfs:label "Форма стадии обучения"@ru ;
+    sh:property [ sh:datatype xsd:integer ;
+            sh:maxInclusive 3 ;
+            sh:message "Степень сферических гармоник sh_degree не может превышать 3"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:shDegree ],
+        [ sh:datatype xsd:integer ;
+            sh:message "Зерно генератора задаётся целым числом"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:seed ],
+        [ sh:datatype xsd:decimal ;
+            sh:message "Время обучения не может быть отрицательным"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:trainDurationS ],
+        [ sh:datatype xsd:integer ;
+            sh:maxInclusive 100000 ;
+            sh:message "Число итераций обучения должно быть от 1000 до 100000"@ru ;
+            sh:minInclusive 1000 ;
+            sh:path sg:iterations ] ;
+    sh:targetClass sg:TrainStage .
 
 sg:TrainingCaseShape a sh:NodeShape ;
     rdfs:label "Форма учебного кейса"@ru ;
-    sh:targetClass sg:TrainingCaseAsset ;
-    sh:property [
-        sh:path sg:acceptedViews ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 0 ;
-        sh:maxInclusive 50 ;
-        sh:message "Число принятых ракурсов задаётся целым числом от 0 до 50"@ru
-    ] ;
-    sh:property [
-        sh:path sg:surgeonApproved ;
-        sh:datatype xsd:boolean ;
-        sh:message "Признак приёмки хирургом задаётся логическим значением"@ru
-    ] .
+    sh:property [ sh:datatype xsd:integer ;
+            sh:maxInclusive 50 ;
+            sh:message "Число принятых ракурсов задаётся целым числом от 0 до 50"@ru ;
+            sh:minInclusive 0 ;
+            sh:path sg:acceptedViews ],
+        [ sh:datatype xsd:boolean ;
+            sh:message "Признак приёмки хирургом задаётся логическим значением"@ru ;
+            sh:path sg:surgeonApproved ] ;
+    sh:targetClass sg:TrainingCaseAsset .
+
+owl:Class rdfs:subClassOf rdfs:Class .
+
+owl:DatatypeProperty rdfs:subClassOf rdf:Property .
+

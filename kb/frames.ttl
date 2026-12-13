@@ -8,6 +8,7 @@ sg:CASE-114 a sg:TrainingCaseAsset ;
     rdfs:label "Учебный кейс операции № 114"@ru ;
     sg:acceptedViews 2 ;
     sg:artifactPath "cases/CASE-114" ;
+    sg:clinicalFit sg:FitForReview ;
     sg:created "2026-11-04" ;
     sg:lastModifiedAt "2026-12-13 17:40:11" ;
     sg:lastModifiedBy "пользователь" ;
@@ -42,10 +43,14 @@ sg:CONFIG-QUICK a sg:ConfigArtifact ;
     sg:lastModifiedBy "Недорезов П.И." .
 
 sg:CacheCold a sg:StatusValue ;
-    rdfs:label "кэш холодный"@ru .
+    rdfs:label "кэш холодный"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:CacheHot a sg:StatusValue ;
-    rdfs:label "кэш горячий"@ru .
+    rdfs:label "кэш горячий"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:Cholec80Dataset a owl:Class ;
     rdfs:label "Датасет Cholec80"@ru ;
@@ -54,10 +59,14 @@ sg:Cholec80Dataset a owl:Class ;
     rdfs:subClassOf sg:Artifact .
 
 sg:ContractBroken a sg:StatusValue ;
-    rdfs:label "контракт нарушен"@ru .
+    rdfs:label "контракт нарушен"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:ContractOk a sg:StatusValue ;
-    rdfs:label "контракт выполнен"@ru .
+    rdfs:label "контракт выполнен"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:ControlExperimentsModule a owl:Class ;
     rdfs:label "Модуль экспериментов E1-E5"@ru ;
@@ -92,10 +101,14 @@ sg:DatasetArtifact a owl:Class ;
     rdfs:subClassOf sg:Artifact .
 
 sg:DecisionKeep a sg:StatusValue ;
-    rdfs:label "оставить кандидатом"@ru .
+    rdfs:label "оставить кандидатом"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:DecisionPromote a sg:StatusValue ;
-    rdfs:label "продвинуть версию"@ru .
+    rdfs:label "продвинуть версию"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:DepthArtifact a owl:Class ;
     rdfs:label "Карты глубины"@ru ;
@@ -126,17 +139,14 @@ sg:FIELD-0114 a sg:GaussianFieldAsset ;
     sg:artifactPath "model/chkpnt30000.pth" ;
     sg:created "2026-11-03" ;
     sg:densifyThreshold 0.0002 ;
+    sg:fieldStatus sg:FieldDense ;
     sg:gaussianCount 420000 ;
     sg:lastModifiedBy "Недорезов П.И." .
 
-sg:FieldDense a sg:StatusValue ;
-    rdfs:label "плотность достаточна"@ru .
-
 sg:FieldSparse a sg:StatusValue ;
-    rdfs:label "поле разреженное"@ru .
-
-sg:FitForReview a sg:StatusValue ;
-    rdfs:label "кейс пригоден для разбора"@ru .
+    rdfs:label "поле разреженное"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:Frame a owl:Class ;
     rdfs:label "Фрейм"@ru ;
@@ -220,20 +230,22 @@ sg:MlflowConnector a owl:Class ;
     rdfs:subClassOf sg:SystemModule .
 
 sg:NotFit a sg:StatusValue ;
-    rdfs:label "кейс не пригоден"@ru .
+    rdfs:label "кейс не пригоден"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:POSE-0114 a sg:PoseInitializerModule ;
     rdfs:label "Pose-free инициализация операции № 114"@ru ;
     sg:created "2026-11-03" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:poseDriftDeg 0.8 ;
-    sg:poseInitMethod "pose-free" .
+    sg:poseInitMethod "pose-free" ;
+    sg:poseStatus sg:PoseStable .
 
 sg:PoseDriftHigh a sg:StatusValue ;
-    rdfs:label "дрейф позы велик"@ru .
-
-sg:PoseStable a sg:StatusValue ;
-    rdfs:label "поза устойчива"@ru .
+    rdfs:label "дрейф позы велик"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:PrefectConnector a owl:Class ;
     rdfs:label "Связь с Prefect"@ru ;
@@ -242,7 +254,9 @@ sg:PrefectConnector a owl:Class ;
     rdfs:subClassOf sg:SystemModule .
 
 sg:PromotionPending a sg:StatusValue ;
-    rdfs:label "решение не принято"@ru .
+    rdfs:label "решение не принято"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:REG-FULL a sg:RegisterStage ;
     rdfs:label "register полного профиля"@ru ;
@@ -273,32 +287,6 @@ sg:REPORT-CONTROL a sg:ControlReportArtifact ;
     sg:created "2026-10-11" ;
     sg:lastModifiedBy "Недорезов П.И." .
 
-sg:RUN-2fb246 a sg:ScenarioRun ;
-    rdfs:label "Прогон сценария «Реконструкция и клиническая приёмка кейса»"@ru ;
-    sg:created "2026-12-13" ;
-    sg:currentScene sg:SCN-CEND ;
-    sg:lastModifiedBy "оператор" ;
-    sg:lastRule sg:R32 ;
-    sg:runScenario sg:SC-ClinicalReview ;
-    sg:runStartedAt "17:40:11" ;
-    sg:runState "finished" ;
-    sg:sceneLog "[17:40:11] Сцена 1 «Приём модели поля гауссиан» | предусловие: выполнено | применимых правил в сцене нет | переход в «Проверка плотности поля» задан слотом «следующая сцена» | действие: Получить обученную модель поля операции № 114 и проверить, что примитивы есть."@ru,
-        "[17:40:11] Сцена 2 «Проверка плотности поля» | предусловие: выполнено | применимых правил в сцене нет | переход в «Проверка позы камеры» задан слотом «следующая сцена» | действие: Сверить число гауссиан с нормативом и решить, хватает ли плотности для синтеза."@ru,
-        "[17:40:11] Сцена 3 «Проверка позы камеры» | предусловие: выполнено | применимых правил в сцене нет | переход в «Синтез новых ракурсов» задан слотом «следующая сцена» | действие: Проверить дрейф pose-free инициализации относительно опорной траектории."@ru,
-        "[17:40:11] Сцена 4 «Синтез новых ракурсов» | предусловие: выполнено | применимых правил в сцене нет | переход в «Клиническая приёмка кейса» задан слотом «следующая сцена» | действие: Рендерер строит ракурсы под новыми углами; каждый ракурс проверяется по PSNR."@ru,
-        "[17:40:11] Сцена 5 «Клиническая приёмка кейса» | предусловие: выполнено | применимых правил в сцене нет | переход в «Приёмка хирурга и публикация кейса» выбрало правило R32 (условие выполнено) | действие: Хирург-эксперт оценивает ракурсы и ошибку глубины, затем выносится решение о пригодности."@ru,
-        "[17:40:11] Сцена 6 «Приёмка хирурга и публикация кейса» | предусловие: выполнено | применимых правил в сцене нет | переход в «Кейс передан в обучение» задан слотом «следующая сцена» | действие: Зафиксировать согласие хирурга и передать кейс в методическое хранилище."@ru,
-        "[17:40:11] Сцена 6 «Приёмка хирурга и публикация кейса» | предусловие: не выполнено"@ru,
-        "[17:40:11] Сцена 7 «Кейс передан в обучение» | предусловие: не выполнено | применимых правил в сцене нет | сценарий завершён"@ru ;
-    sg:stepCount 8 ;
-    sg:visitedScene sg:SCN-C1,
-        sg:SCN-C2,
-        sg:SCN-C3,
-        sg:SCN-C4,
-        sg:SCN-C5,
-        sg:SCN-C6,
-        sg:SCN-CEND .
-
 sg:RUN-FULL-01 a sg:RunInstance ;
     rdfs:label "Прогон полного профиля"@ru ;
     sg:created "2026-10-09" ;
@@ -325,13 +313,19 @@ sg:Render-v1 a sg:RenderModule ;
     sg:renderFps 12.5 .
 
 sg:ReportApproved a sg:StatusValue ;
-    rdfs:label "отчёт утверждён"@ru .
+    rdfs:label "отчёт утверждён"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:ReportPending a sg:StatusValue ;
-    rdfs:label "отчёт ждёт утверждения"@ru .
+    rdfs:label "отчёт ждёт утверждения"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:RunBlocked a sg:StatusValue ;
-    rdfs:label "прогон заблокирован"@ru .
+    rdfs:label "прогон заблокирован"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:RunContextModule a owl:Class ;
     rdfs:label "Контекст прогона"@ru ;
@@ -340,41 +334,57 @@ sg:RunContextModule a owl:Class ;
     rdfs:subClassOf sg:MlopsContour .
 
 sg:RunReadyForReport a sg:StatusValue ;
-    rdfs:label "прогон готов к отчёту"@ru .
+    rdfs:label "прогон готов к отчёту"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:SIT-CacheLost a sg:Situation ;
     rdfs:label "Потеря кэша DVC"@ru ;
     sg:atypical false ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "Запись в каталог выхода чужой стадии инвалидировала кэш, и обучение пошло заново."@ru .
 
 sg:SIT-FieldSparse a sg:Situation ;
     rdfs:label "Поле гауссиан слишком разреженное"@ru ;
     sg:atypical true ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "Меньше 50 тысяч примитивов: ракурсы получаются рваными."@ru .
 
 sg:SIT-InsufficientFrames a sg:Situation ;
     rdfs:label "Недостаточно кадров"@ru ;
     sg:atypical true ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "В клипе меньше восьми кадров, стадия prepare обязана остановить прогон."@ru .
 
 sg:SIT-NoEvalPoints a sg:Situation ;
     rdfs:label "В логе нет точек оценки"@ru ;
     sg:atypical true ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "Тренер не вывел ни одной строки psnr/ssim/lpips, метрики извлечь нечего."@ru .
 
 sg:SIT-PromotionRejected a sg:Situation ;
     rdfs:label "Кандидат не стал чемпионом"@ru ;
     sg:atypical true ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "Прирост метрики меньше min_delta, чемпион остаётся прежним."@ru .
 
 sg:SIT-ReadyToTrain a sg:Situation ;
     rdfs:label "Данные готовы к обучению"@ru ;
     sg:atypical false ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "Контракт SCARED выполнен, потоков ровно на один меньше числа кадров."@ru .
 
 sg:SIT-ViewRejected a sg:Situation ;
     rdfs:label "Рендер отбракован по PSNR"@ru ;
     sg:atypical true ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
     skos:definition "Синтезированный ракурс ниже порога качества и не входит в кейс."@ru .
 
 sg:StageRunnerModule a owl:Class ;
@@ -384,16 +394,24 @@ sg:StageRunnerModule a owl:Class ;
     rdfs:subClassOf sg:MlopsContour .
 
 sg:StatusFailed a sg:StatusValue ;
-    rdfs:label "провалена"@ru .
+    rdfs:label "провалена"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:StatusOk a sg:StatusValue ;
-    rdfs:label "выполнена"@ru .
+    rdfs:label "выполнена"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:StatusReady a sg:StatusValue ;
-    rdfs:label "готова"@ru .
+    rdfs:label "готова"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:StatusSkipped a sg:StatusValue ;
-    rdfs:label "взята из кэша"@ru .
+    rdfs:label "взята из кэша"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:SurgSplatSystem a owl:Class ;
     rdfs:label "Система SurgSplat"@ru ;
@@ -459,20 +477,21 @@ sg:VIEW-01 a sg:RenderViewAsset ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:semanticConcept sg:C_VIEW_01 ;
     sg:viewAngleDeg 15.0 ;
-    sg:viewPsnr 20.9 .
+    sg:viewPsnr 20.9 ;
+    sg:viewStatus sg:ViewAccepted .
 
 sg:VIEW-02 a sg:RenderViewAsset ;
     rdfs:label "Ракурс VIEW-02"@ru ;
     sg:created "2026-11-04" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:viewAngleDeg 30.0 ;
-    sg:viewPsnr 19.4 .
-
-sg:ViewAccepted a sg:StatusValue ;
-    rdfs:label "ракурс принят"@ru .
+    sg:viewPsnr 19.4 ;
+    sg:viewStatus sg:ViewAccepted .
 
 sg:ViewRejected a sg:StatusValue ;
-    rdfs:label "ракурс отбракован"@ru .
+    rdfs:label "ракурс отбракован"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:WORKSTATION-01 a sg:Workstation ;
     rdfs:label "Рабочая станция исследователя"@ru ;
@@ -1177,6 +1196,16 @@ sg:EVAL-QUICK a sg:EvaluateStage ;
     sg:stageDurationS 1.8 ;
     sg:stageEnv "mlops" .
 
+sg:FieldDense a sg:StatusValue ;
+    rdfs:label "плотность достаточна"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:FitForReview a sg:StatusValue ;
+    rdfs:label "кейс пригоден для разбора"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
 sg:GpuNode a owl:Class ;
     rdfs:label "GPU-ускоритель"@ru ;
     sg:frameKind "object" ;
@@ -1232,6 +1261,11 @@ sg:PREP-QUICK a sg:PrepareStage ;
     sg:maxFrames 32 ;
     sg:stageDurationS 2.1 ;
     sg:stageEnv "mlops" .
+
+sg:PoseStable a sg:StatusValue ;
+    rdfs:label "поза устойчива"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:SurgicalTower a owl:Class ;
     rdfs:label "Лапароскопическая стойка"@ru ;
@@ -1319,6 +1353,11 @@ sg:SupervisorRole a owl:Class ;
     sg:frameKind "role" ;
     sg:semanticConcept sg:C_Supervisor ;
     rdfs:subClassOf sg:ParticipantRole .
+
+sg:ViewAccepted a sg:StatusValue ;
+    rdfs:label "ракурс принят"@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
 
 sg:ChampionAlias a owl:Class ;
     rdfs:label "Алиас champion"@ru ;

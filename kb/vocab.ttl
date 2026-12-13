@@ -1,427 +1,578 @@
-# =====================================================================
-#  GaussSurg KB - граф urn:kb:vocab
-#  Словарь отношений предметной области.
-#  Каждая связь семантической сети проверяется по этому словарю:
-#  имя отношения, обратное имя, группы понятий на входе и выходе,
-#  транзитивность, семейство (родовидовое, атрибутивное, ...).
-# =====================================================================
-
-@prefix sg:   <http://example.org/gaussurg#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sg: <http://example.org/gaussurg#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# ---------------------------------------------------------------------
-# Классы метамодели словаря
-# ---------------------------------------------------------------------
+sg:GroupGoal a owl:Class ;
+    rdfs:label "Цели и показатели"@ru .
+
+sg:GroupInformation a owl:Class ;
+    rdfs:label "Информационные объекты"@ru .
+
+sg:GroupPhysical a owl:Class ;
+    rdfs:label "Физические объекты"@ru .
+
+sg:GroupProcess a owl:Class ;
+    rdfs:label "Бизнес-процессы и операции"@ru .
+
+sg:GroupRole a owl:Class ;
+    rdfs:label "Роли и участники"@ru .
+
+sg:GroupRule a owl:Class ;
+    rdfs:label "Бизнес-правила и ограничения"@ru .
+
+sg:GroupSystem a owl:Class ;
+    rdfs:label "Система, модули, внешние системы"@ru .
+
+sg:greaterThan a sg:Relation,
+        owl:DatatypeProperty ;
+    rdfs:label "больше"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information" ;
+    sg:inverseName "upperBoundOf" ;
+    sg:rangeKind "literal" ;
+    sg:relationFamily sg:FamSpatial ;
+    sg:transitive false ;
+    skos:definition "Количественное ограничение: порог, выше которого показатель считается превышенным."@ru .
+
+sg:notGreaterThan a sg:Relation,
+        owl:DatatypeProperty ;
+    rdfs:label "не больше"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information" ;
+    sg:inverseName "isCapFor" ;
+    sg:rangeKind "literal" ;
+    sg:relationFamily sg:FamSpatial ;
+    sg:transitive false .
+
+sg:notLessThan a sg:Relation,
+        owl:DatatypeProperty ;
+    rdfs:label "не меньше"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information" ;
+    sg:inverseName "lowerBoundOf" ;
+    sg:rangeKind "literal" ;
+    sg:relationFamily sg:FamSpatial ;
+    sg:transitive false ;
+    skos:definition "Количественное ограничение: нижняя граница показателя."@ru .
+
+sg:propertyValue a sg:Relation,
+        owl:DatatypeProperty ;
+    rdfs:label "значение свойства"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information" ;
+    sg:inverseName "propertyOfValue" ;
+    sg:rangeKind "literal" ;
+    sg:relationFamily sg:FamAttributive ;
+    sg:transitive false ;
+    skos:definition "Литеральное значение характеристики, например «1920x1080» или 28.0."@ru .
+
+sg:affectedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "зависит от"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information",
+        "physical",
+        "process" ;
+    sg:allowedRangeGroup "physical",
+        "process",
+        "system" ;
+    sg:inverseName "affects" ;
+    sg:inverseOf sg:affects ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:affects a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "влияет на"@ru ;
+    sg:allowedDomainGroup "physical",
+        "process",
+        "system" ;
+    sg:allowedRangeGroup "goal",
+        "information",
+        "physical",
+        "process" ;
+    sg:inverseName "affectedBy" ;
+    sg:inverseOf sg:affectedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:automatedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "автоматизируется системой"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "system" ;
+    sg:inverseName "automates" ;
+    sg:inverseOf sg:automates ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:automates a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "автоматизирует"@ru ;
+    sg:allowedDomainGroup "system" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "automatedBy" ;
+    sg:inverseOf sg:automatedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:causedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "вызван"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical",
+        "process" ;
+    sg:allowedRangeGroup "information",
+        "physical",
+        "process" ;
+    sg:inverseName "causes" ;
+    sg:inverseOf sg:causes ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamCausal ;
+    sg:transitive false .
+
+sg:causes a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "вызывает"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical",
+        "process" ;
+    sg:allowedRangeGroup "information",
+        "physical",
+        "process" ;
+    sg:inverseName "causedBy" ;
+    sg:inverseOf sg:causedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamCausal ;
+    sg:transitive false ;
+    skos:definition "Понятие слева порождает состояние или событие справа: дым от коагуляции вызывает артефакт кадра."@ru .
+
+sg:consistsOf a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "состоит из"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical",
+        "process",
+        "system" ;
+    sg:allowedRangeGroup "information",
+        "physical",
+        "process",
+        "system" ;
+    sg:inverseName "partOf" ;
+    sg:inverseOf sg:partOf ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamPartWhole ;
+    sg:transitive true .
+
+sg:constrainedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "ограничен правилом"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical",
+        "process",
+        "system" ;
+    sg:allowedRangeGroup "rule" ;
+    sg:inverseName "constrains" ;
+    sg:inverseOf sg:constrains ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamNormative ;
+    sg:transitive false .
+
+sg:constrains a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "ограничивает"@ru ;
+    sg:allowedDomainGroup "rule" ;
+    sg:allowedRangeGroup "information",
+        "physical",
+        "process",
+        "system" ;
+    sg:inverseName "constrainedBy" ;
+    sg:inverseOf sg:constrainedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamNormative ;
+    sg:transitive false .
+
+sg:containsOperation a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "включает операцию"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "occursDuring" ;
+    sg:inverseOf sg:occursDuring ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamTemporal ;
+    sg:transitive false .
+
+sg:createdBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "создан процессом"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical" ;
+    sg:allowedRangeGroup "process",
+        "system" ;
+    sg:inverseName "creates" ;
+    sg:inverseOf sg:creates ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:creates a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "создаёт"@ru ;
+    sg:allowedDomainGroup "process",
+        "system" ;
+    sg:allowedRangeGroup "information",
+        "physical" ;
+    sg:inverseName "createdBy" ;
+    sg:inverseOf sg:createdBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:follows a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "следует за"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "precedes" ;
+    sg:inverseOf sg:precedes ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamTemporal ;
+    sg:transitive true .
+
+sg:hasCondition a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "имеет условием"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "information",
+        "process",
+        "rule" ;
+    sg:inverseName "isConditionOf" ;
+    sg:inverseOf sg:isConditionOf ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamCausal ;
+    sg:transitive false .
+
+sg:hasInstance a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "имеет экземпляр"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:allowedRangeGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:inverseName "instanceOf" ;
+    sg:inverseOf sg:instanceOf ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamRodovidovye ;
+    sg:transitive false .
+
+sg:hasProperty a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "имеет свойство"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:allowedRangeGroup "goal",
+        "information" ;
+    sg:inverseName "isPropertyOf" ;
+    sg:inverseOf sg:isPropertyOf ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamAttributive ;
+    sg:transitive false ;
+    skos:definition "От понятия или объекта к информационному объекту, который описывает его характеристику."@ru .
+
+sg:hasSubtype a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "является родителем для"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:allowedRangeGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:inverseName "isA" ;
+    sg:inverseOf sg:isA ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamRodovidovye ;
+    sg:transitive true .
+
+sg:hosts a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "содержит"@ru ;
+    sg:allowedDomainGroup "physical",
+        "system" ;
+    sg:allowedRangeGroup "physical",
+        "system" ;
+    sg:inverseName "locatedIn" ;
+    sg:inverseOf sg:locatedIn ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamSpatial ;
+    sg:transitive false .
+
+sg:instanceOf a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "экземпляр понятия"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:allowedRangeGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:inverseName "hasInstance" ;
+    sg:inverseOf sg:hasInstance ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamRodovidovye ;
+    sg:transitive false ;
+    skos:definition "Конкретный объект (кадр 0450, камера CAM-01) принадлежит понятию сети."@ru .
+
+sg:isA a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "является"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:allowedRangeGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:inverseName "hasSubtype" ;
+    sg:inverseOf sg:hasSubtype ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamRodovidovye ;
+    sg:transitive true ;
+    skos:definition "Родовидовая связь: понятие слева является частным случаем понятия справа. В фреймовой модели ей соответствует AKO (rdfs:subClassOf)."@ru .
+
+sg:isConditionOf a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "является условием"@ru ;
+    sg:allowedDomainGroup "information",
+        "process",
+        "rule" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "hasCondition" ;
+    sg:inverseOf sg:hasCondition ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamCausal ;
+    sg:transitive false ;
+    skos:definition "Требование или факт, без которого не выполняется процесс справа."@ru .
+
+sg:isPropertyOf a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "является свойством"@ru ;
+    sg:allowedDomainGroup "goal",
+        "information" ;
+    sg:allowedRangeGroup "goal",
+        "information",
+        "physical",
+        "process",
+        "role",
+        "rule",
+        "system" ;
+    sg:inverseName "hasProperty" ;
+    sg:inverseOf sg:hasProperty ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamAttributive ;
+    sg:transitive false .
+
+sg:locatedIn a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "расположен в"@ru ;
+    sg:allowedDomainGroup "physical",
+        "system" ;
+    sg:allowedRangeGroup "physical",
+        "system" ;
+    sg:inverseName "hosts" ;
+    sg:inverseOf sg:hosts ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamSpatial ;
+    sg:transitive false .
+
+sg:occursDuring a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "выполняется во время"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "containsOperation" ;
+    sg:inverseOf sg:containsOperation ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamTemporal ;
+    sg:transitive false .
+
+sg:partOf a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "входит в"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical",
+        "process",
+        "system" ;
+    sg:allowedRangeGroup "information",
+        "physical",
+        "process",
+        "system" ;
+    sg:inverseName "consistsOf" ;
+    sg:inverseOf sg:consistsOf ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamPartWhole ;
+    sg:transitive true .
+
+sg:performedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "выполняется ролью"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "role" ;
+    sg:inverseName "performs" ;
+    sg:inverseOf sg:performs ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:performs a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "выполняет"@ru ;
+    sg:allowedDomainGroup "role" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "performedBy" ;
+    sg:inverseOf sg:performedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:precedes a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "предшествует"@ru ;
+    sg:allowedDomainGroup "process" ;
+    sg:allowedRangeGroup "process" ;
+    sg:inverseName "follows" ;
+    sg:inverseOf sg:follows ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamTemporal ;
+    sg:transitive true .
+
+sg:regulatedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "регламентируется"@ru ;
+    sg:allowedDomainGroup "process",
+        "system" ;
+    sg:allowedRangeGroup "rule" ;
+    sg:inverseName "regulates" ;
+    sg:inverseOf sg:regulates ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamNormative ;
+    sg:transitive false .
+
+sg:regulates a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "регламентирует"@ru ;
+    sg:allowedDomainGroup "rule" ;
+    sg:allowedRangeGroup "process",
+        "system" ;
+    sg:inverseName "regulatedBy" ;
+    sg:inverseOf sg:regulatedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamNormative ;
+    sg:transitive false .
+
+sg:usedBy a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "используется в"@ru ;
+    sg:allowedDomainGroup "information",
+        "physical",
+        "system" ;
+    sg:allowedRangeGroup "process",
+        "role",
+        "system" ;
+    sg:inverseName "uses" ;
+    sg:inverseOf sg:uses ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:uses a sg:Relation,
+        owl:ObjectProperty ;
+    rdfs:label "использует"@ru ;
+    sg:allowedDomainGroup "process",
+        "role",
+        "system" ;
+    sg:allowedRangeGroup "information",
+        "physical",
+        "system" ;
+    sg:inverseName "usedBy" ;
+    sg:inverseOf sg:usedBy ;
+    sg:rangeKind "concept" ;
+    sg:relationFamily sg:FamFunctional ;
+    sg:transitive false .
+
+sg:FamPartWhole a sg:RelationFamily ;
+    rdfs:label "Часть - целое"@ru .
+
+sg:FamAttributive a sg:RelationFamily ;
+    rdfs:label "Атрибутивные"@ru .
+
+sg:FamCausal a sg:RelationFamily ;
+    rdfs:label "Причинно-следственные"@ru .
+
+sg:FamNormative a sg:RelationFamily ;
+    rdfs:label "Нормативные"@ru .
+
+sg:FamRodovidovye a sg:RelationFamily ;
+    rdfs:label "Родовидовые"@ru .
+
+sg:FamTemporal a sg:RelationFamily ;
+    rdfs:label "Временные"@ru .
+
+sg:FamSpatial a sg:RelationFamily ;
+    rdfs:label "Пространственные и количественные"@ru .
+
 sg:RelationFamily a owl:Class ;
     rdfs:label "Семейство отношений"@ru .
+
+sg:FamFunctional a sg:RelationFamily ;
+    rdfs:label "Функциональные"@ru .
 
 sg:Relation a owl:Class ;
     rdfs:label "Отношение словаря"@ru ;
     skos:definition "Описание типа связи семантической сети: имя, обратное имя, допустимые группы понятий, транзитивность."@ru .
 
-sg:FamRodovidovye  a sg:RelationFamily ; rdfs:label "Родовидовые"@ru .
-sg:FamAttributive  a sg:RelationFamily ; rdfs:label "Атрибутивные"@ru .
-sg:FamPartWhole    a sg:RelationFamily ; rdfs:label "Часть - целое"@ru .
-sg:FamFunctional   a sg:RelationFamily ; rdfs:label "Функциональные"@ru .
-sg:FamCausal       a sg:RelationFamily ; rdfs:label "Причинно-следственные"@ru .
-sg:FamTemporal     a sg:RelationFamily ; rdfs:label "Временные"@ru .
-sg:FamNormative    a sg:RelationFamily ; rdfs:label "Нормативные"@ru .
-sg:FamSpatial      a sg:RelationFamily ; rdfs:label "Пространственные и количественные"@ru .
-
-# ---------------------------------------------------------------------
-# Группы понятий (используются как область определения / значений)
-# ---------------------------------------------------------------------
-sg:GroupRole        a owl:Class ; rdfs:label "Роли и участники"@ru .
-sg:GroupGoal        a owl:Class ; rdfs:label "Цели и показатели"@ru .
-sg:GroupProcess     a owl:Class ; rdfs:label "Бизнес-процессы и операции"@ru .
-sg:GroupInformation a owl:Class ; rdfs:label "Информационные объекты"@ru .
-sg:GroupPhysical    a owl:Class ; rdfs:label "Физические объекты"@ru .
-sg:GroupRule        a owl:Class ; rdfs:label "Бизнес-правила и ограничения"@ru .
-sg:GroupSystem      a owl:Class ; rdfs:label "Система, модули, внешние системы"@ru .
-
-# =====================================================================
-#  РОДОВИДОВЫЕ
-# =====================================================================
-sg:isA a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "является"@ru ;
-    skos:definition "Родовидовая связь: понятие слева является частным случаем понятия справа. В фреймовой модели ей соответствует AKO (rdfs:subClassOf)."@ru ;
-    sg:inverseName "hasSubtype" ;
-    sg:inverseOf sg:hasSubtype ;
-    sg:relationFamily sg:FamRodovidovye ;
-    sg:transitive true ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "role", "goal", "process", "information", "physical", "rule", "system" ;
-    sg:allowedRangeGroup  "role", "goal", "process", "information", "physical", "rule", "system" .
-
-sg:hasSubtype a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "является родителем для"@ru ;
-    sg:inverseName "isA" ;
-    sg:inverseOf sg:isA ;
-    sg:relationFamily sg:FamRodovidovye ;
-    sg:transitive true ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "role", "goal", "process", "information", "physical", "rule", "system" ;
-    sg:allowedRangeGroup  "role", "goal", "process", "information", "physical", "rule", "system" .
-
-sg:instanceOf a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "экземпляр понятия"@ru ;
-    skos:definition "Конкретный объект (кадр 0450, камера CAM-01) принадлежит понятию сети."@ru ;
-    sg:inverseName "hasInstance" ;
-    sg:inverseOf sg:hasInstance ;
-    sg:relationFamily sg:FamRodovidovye ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "role", "goal", "process", "information", "physical", "rule", "system" ;
-    sg:allowedRangeGroup  "role", "goal", "process", "information", "physical", "rule", "system" .
-
-sg:hasInstance a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "имеет экземпляр"@ru ;
-    sg:inverseName "instanceOf" ;
-    sg:inverseOf sg:instanceOf ;
-    sg:relationFamily sg:FamRodovidovye ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "role", "goal", "process", "information", "physical", "rule", "system" ;
-    sg:allowedRangeGroup  "role", "goal", "process", "information", "physical", "rule", "system" .
-
-# =====================================================================
-#  АТРИБУТИВНЫЕ
-# =====================================================================
-sg:hasProperty a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "имеет свойство"@ru ;
-    skos:definition "От понятия или объекта к информационному объекту, который описывает его характеристику."@ru ;
-    sg:inverseName "isPropertyOf" ;
-    sg:inverseOf sg:isPropertyOf ;
-    sg:relationFamily sg:FamAttributive ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "role", "goal", "process", "information", "physical", "rule", "system" ;
-    sg:allowedRangeGroup  "information", "goal" .
-
-sg:isPropertyOf a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "является свойством"@ru ;
-    sg:inverseName "hasProperty" ;
-    sg:inverseOf sg:hasProperty ;
-    sg:relationFamily sg:FamAttributive ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "information", "goal" ;
-    sg:allowedRangeGroup  "role", "goal", "process", "information", "physical", "rule", "system" .
-
-sg:propertyValue a owl:DatatypeProperty, sg:Relation ;
-    rdfs:label "значение свойства"@ru ;
-    skos:definition "Литеральное значение характеристики, например «1920x1080» или 28.0."@ru ;
-    sg:inverseName "propertyOfValue" ;
-    sg:relationFamily sg:FamAttributive ;
-    sg:transitive false ;
-    sg:rangeKind "literal" ;
-    sg:allowedDomainGroup "information", "goal" .
-
-# =====================================================================
-#  ЧАСТЬ - ЦЕЛОЕ
-# =====================================================================
-sg:consistsOf a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "состоит из"@ru ;
-    sg:inverseName "partOf" ;
-    sg:inverseOf sg:partOf ;
-    sg:relationFamily sg:FamPartWhole ;
-    sg:transitive true ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "system", "process", "information", "physical" ;
-    sg:allowedRangeGroup  "system", "process", "information", "physical" .
-
-sg:partOf a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "входит в"@ru ;
-    sg:inverseName "consistsOf" ;
-    sg:inverseOf sg:consistsOf ;
-    sg:relationFamily sg:FamPartWhole ;
-    sg:transitive true ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "system", "process", "information", "physical" ;
-    sg:allowedRangeGroup  "system", "process", "information", "physical" .
-
-# =====================================================================
-#  ФУНКЦИОНАЛЬНЫЕ
-# =====================================================================
-sg:performs a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "выполняет"@ru ;
-    sg:inverseName "performedBy" ;
-    sg:inverseOf sg:performedBy ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "role" ;
-    sg:allowedRangeGroup  "process" .
-
-sg:performedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "выполняется ролью"@ru ;
-    sg:inverseName "performs" ;
-    sg:inverseOf sg:performs ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "role" .
-
-sg:uses a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "использует"@ru ;
-    sg:inverseName "usedBy" ;
-    sg:inverseOf sg:usedBy ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process", "system", "role" ;
-    sg:allowedRangeGroup  "information", "physical", "system" .
-
-sg:usedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "используется в"@ru ;
-    sg:inverseName "uses" ;
-    sg:inverseOf sg:uses ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "information", "physical", "system" ;
-    sg:allowedRangeGroup  "process", "system", "role" .
-
-sg:creates a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "создаёт"@ru ;
-    sg:inverseName "createdBy" ;
-    sg:inverseOf sg:createdBy ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process", "system" ;
-    sg:allowedRangeGroup  "information", "physical" .
-
-sg:createdBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "создан процессом"@ru ;
-    sg:inverseName "creates" ;
-    sg:inverseOf sg:creates ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "information", "physical" ;
-    sg:allowedRangeGroup  "process", "system" .
-
-sg:automates a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "автоматизирует"@ru ;
-    sg:inverseName "automatedBy" ;
-    sg:inverseOf sg:automatedBy ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "system" ;
-    sg:allowedRangeGroup  "process" .
-
-sg:automatedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "автоматизируется системой"@ru ;
-    sg:inverseName "automates" ;
-    sg:inverseOf sg:automates ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "system" .
-
-sg:affects a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "влияет на"@ru ;
-    sg:inverseName "affectedBy" ;
-    sg:inverseOf sg:affectedBy ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process", "system", "physical" ;
-    sg:allowedRangeGroup  "goal", "process", "information", "physical" .
-
-sg:affectedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "зависит от"@ru ;
-    sg:inverseName "affects" ;
-    sg:inverseOf sg:affects ;
-    sg:relationFamily sg:FamFunctional ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "goal", "process", "information", "physical" ;
-    sg:allowedRangeGroup  "process", "system", "physical" .
-
-# =====================================================================
-#  ПРИЧИННО-СЛЕДСТВЕННЫЕ
-# =====================================================================
-sg:causes a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "вызывает"@ru ;
-    skos:definition "Понятие слева порождает состояние или событие справа: дым от коагуляции вызывает артефакт кадра."@ru ;
-    sg:inverseName "causedBy" ;
-    sg:inverseOf sg:causedBy ;
-    sg:relationFamily sg:FamCausal ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process", "physical", "information" ;
-    sg:allowedRangeGroup  "process", "physical", "information" .
-
-sg:causedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "вызван"@ru ;
-    sg:inverseName "causes" ;
-    sg:inverseOf sg:causes ;
-    sg:relationFamily sg:FamCausal ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process", "physical", "information" ;
-    sg:allowedRangeGroup  "process", "physical", "information" .
-
-sg:isConditionOf a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "является условием"@ru ;
-    skos:definition "Требование или факт, без которого не выполняется процесс справа."@ru ;
-    sg:inverseName "hasCondition" ;
-    sg:inverseOf sg:hasCondition ;
-    sg:relationFamily sg:FamCausal ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "rule", "information", "process" ;
-    sg:allowedRangeGroup  "process" .
-
-sg:hasCondition a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "имеет условием"@ru ;
-    sg:inverseName "isConditionOf" ;
-    sg:inverseOf sg:isConditionOf ;
-    sg:relationFamily sg:FamCausal ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "rule", "information", "process" .
-
-# =====================================================================
-#  ВРЕМЕННЫЕ
-# =====================================================================
-sg:precedes a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "предшествует"@ru ;
-    sg:inverseName "follows" ;
-    sg:inverseOf sg:follows ;
-    sg:relationFamily sg:FamTemporal ;
-    sg:transitive true ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "process" .
-
-sg:follows a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "следует за"@ru ;
-    sg:inverseName "precedes" ;
-    sg:inverseOf sg:precedes ;
-    sg:relationFamily sg:FamTemporal ;
-    sg:transitive true ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "process" .
-
-sg:occursDuring a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "выполняется во время"@ru ;
-    sg:inverseName "containsOperation" ;
-    sg:inverseOf sg:containsOperation ;
-    sg:relationFamily sg:FamTemporal ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "process" .
-
-sg:containsOperation a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "включает операцию"@ru ;
-    sg:inverseName "occursDuring" ;
-    sg:inverseOf sg:occursDuring ;
-    sg:relationFamily sg:FamTemporal ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process" ;
-    sg:allowedRangeGroup  "process" .
-
-# =====================================================================
-#  НОРМАТИВНЫЕ
-# =====================================================================
-sg:regulates a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "регламентирует"@ru ;
-    sg:inverseName "regulatedBy" ;
-    sg:inverseOf sg:regulatedBy ;
-    sg:relationFamily sg:FamNormative ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "rule" ;
-    sg:allowedRangeGroup  "process", "system" .
-
-sg:regulatedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "регламентируется"@ru ;
-    sg:inverseName "regulates" ;
-    sg:inverseOf sg:regulates ;
-    sg:relationFamily sg:FamNormative ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "process", "system" ;
-    sg:allowedRangeGroup  "rule" .
-
-sg:constrains a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "ограничивает"@ru ;
-    sg:inverseName "constrainedBy" ;
-    sg:inverseOf sg:constrainedBy ;
-    sg:relationFamily sg:FamNormative ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "rule" ;
-    sg:allowedRangeGroup  "information", "physical", "system", "process" .
-
-sg:constrainedBy a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "ограничен правилом"@ru ;
-    sg:inverseName "constrains" ;
-    sg:inverseOf sg:constrains ;
-    sg:relationFamily sg:FamNormative ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "information", "physical", "system", "process" ;
-    sg:allowedRangeGroup  "rule" .
-
-# =====================================================================
-#  ПРОСТРАНСТВЕННЫЕ И КОЛИЧЕСТВЕННЫЕ
-# =====================================================================
-sg:locatedIn a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "расположен в"@ru ;
-    sg:inverseName "hosts" ;
-    sg:inverseOf sg:hosts ;
-    sg:relationFamily sg:FamSpatial ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "physical", "system" ;
-    sg:allowedRangeGroup  "physical", "system" .
-
-sg:hosts a owl:ObjectProperty, sg:Relation ;
-    rdfs:label "содержит"@ru ;
-    sg:inverseName "locatedIn" ;
-    sg:inverseOf sg:locatedIn ;
-    sg:relationFamily sg:FamSpatial ;
-    sg:transitive false ;
-    sg:rangeKind "concept" ;
-    sg:allowedDomainGroup "physical", "system" ;
-    sg:allowedRangeGroup  "physical", "system" .
-
-sg:notLessThan a owl:DatatypeProperty, sg:Relation ;
-    rdfs:label "не меньше"@ru ;
-    skos:definition "Количественное ограничение: нижняя граница показателя."@ru ;
-    sg:inverseName "lowerBoundOf" ;
-    sg:relationFamily sg:FamSpatial ;
-    sg:transitive false ;
-    sg:rangeKind "literal" ;
-    sg:allowedDomainGroup "information", "goal" .
-
-sg:greaterThan a owl:DatatypeProperty, sg:Relation ;
-    rdfs:label "больше"@ru ;
-    skos:definition "Количественное ограничение: порог, выше которого показатель считается превышенным."@ru ;
-    sg:inverseName "upperBoundOf" ;
-    sg:relationFamily sg:FamSpatial ;
-    sg:transitive false ;
-    sg:rangeKind "literal" ;
-    sg:allowedDomainGroup "information", "goal" .
-
-sg:notGreaterThan a owl:DatatypeProperty, sg:Relation ;
-    rdfs:label "не больше"@ru ;
-    sg:inverseName "isCapFor" ;
-    sg:relationFamily sg:FamSpatial ;
-    sg:transitive false ;
-    sg:rangeKind "literal" ;
-    sg:allowedDomainGroup "information", "goal" .

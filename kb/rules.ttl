@@ -1,600 +1,8 @@
-# =====================================================================
-#  GaussSurg KB - граф urn:kb:rules
-#  База продукций контура SurgSplat.  Каждое правило хранится в полной
-#  форме <i, Q, P, A -> B, N>: имя, сфера применения (сцена), условие
-#  применимости, ядро SPARQL Update, постусловие.  Источник правила -
-#  вершина семантической сети из группы "бизнес-правила".
-# =====================================================================
-
-@prefix sg:   <http://example.org/gaussurg#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sg: <http://example.org/gaussurg#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-
-# ---------------------------------------------------------------------
-# Метамодель правила
-# ---------------------------------------------------------------------
-sg:Rule a owl:Class ; rdfs:label "Продукционное правило"@ru .
-sg:ruleId a owl:DatatypeProperty ; rdfs:label "имя правила i"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:string .
-sg:scope a owl:ObjectProperty ; rdfs:label "сфера применения Q"@ru ; rdfs:domain sg:Rule .
-sg:precondition a owl:DatatypeProperty ; rdfs:label "условие применимости P"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:string .
-sg:core a owl:DatatypeProperty ;
-    rdfs:label "ядро A -> B"@ru ;
-    rdfs:domain sg:Rule ;
-    rdfs:range xsd:string ;
-    skos:definition "Запрос SPARQL Update: WHERE - условие A, INSERT - заключение B."@ru .
-sg:ruleText a owl:DatatypeProperty ; rdfs:label "словесная форма"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:string .
-sg:postAction a owl:DatatypeProperty ; rdfs:label "постусловие N"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:string .
-sg:priority a owl:DatatypeProperty ; rdfs:label "приоритет"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:integer .
-sg:specificity a owl:DatatypeProperty ; rdfs:label "специфичность"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:integer .
-sg:source a owl:ObjectProperty ; rdfs:label "источник требования"@ru ; rdfs:domain sg:Rule .
-sg:conflictGroup a owl:ObjectProperty ; rdfs:label "группа конфликта"@ru ; rdfs:domain sg:Rule .
-sg:ruleStatus a owl:DatatypeProperty ; rdfs:label "статус правила"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:string .
-sg:recommendation a owl:DatatypeProperty ;
-    rdfs:label "рекомендация пользователю"@ru ;
-    rdfs:domain sg:Rule ;
-    rdfs:range xsd:string ;
-    skos:definition "Что сделать по итогам срабатывания правила."@ru .
-sg:addressee a owl:ObjectProperty ; rdfs:label "кому адресована рекомендация"@ru ; rdfs:domain sg:Rule .
-
-sg:ConflictPolicy a owl:Class ; rdfs:label "Стратегия разрешения конфликта"@ru .
-sg:strategy a owl:DatatypeProperty ; rdfs:label "стратегия"@ru ; rdfs:range xsd:string .
-
-sg:CG-Promotion a owl:Class ; rdfs:label "Группа конфликта: решение о продвижении"@ru .
-
-sg:CP-Promotion a sg:ConflictPolicy ;
-    rdfs:label "Конфликт по решению о продвижении"@ru ;
-    sg:conflictGroup sg:CG-Promotion ;
-    sg:strategy "priority" ;
-    skos:definition "Побеждает правило с большим приоритетом: запрет продвижения важнее разрешения, поэтому при равенстве метрик чемпион не меняется."@ru .
-
-# =====================================================================
-#  СЦЕНА 2. ПОДГОТОВКА КАДРОВ
-# =====================================================================
-sg:R01 a sg:Rule ;
-    rdfs:label "R01" ;
-    sg:ruleId "R01" ;
-    sg:scope sg:SCN-2 ;
-    sg:precondition "клип получен"@ru ;
-    sg:ruleText "ЕСЛИ кадров в прогоне не меньше 8 ТО стадия prepare выполнена"@ru ;
-    sg:priority 2 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegManifest ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusOk }
-WHERE {
-  ?s a sg:PrepareStage ;
-     sg:framesUsed ?n .
-  FILTER (?n >= 8)
-}""" .
-
-sg:R02 a sg:Rule ;
-    rdfs:label "R02" ;
-    sg:ruleId "R02" ;
-    sg:recommendation "Отклонить клип и запросить запись не короче 8 кадров"@ru ;
-    sg:addressee sg:C_Investigator ;
-    sg:scope sg:SCN-2 ;
-    sg:precondition "клип получен"@ru ;
-    sg:ruleText "ЕСЛИ кадров меньше 8 ТО стадия prepare провалена"@ru ;
-    sg:priority 6 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegDataContract ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusFailed }
-WHERE {
-  ?s a sg:PrepareStage ;
-     sg:framesUsed ?n .
-  FILTER (?n < 8)
-}""" .
-
-# =====================================================================
-#  СЦЕНА 3. ОЦЕНКА ГЛУБИНЫ
-# =====================================================================
-sg:R03 a sg:Rule ;
-    rdfs:label "R03" ;
-    sg:ruleId "R03" ;
-    sg:scope sg:SCN-3 ;
-    sg:precondition "кадры подготовлены"@ru ;
-    sg:ruleText "ЕСЛИ prepare выполнен И карт глубины больше нуля ТО depth выполнена"@ru ;
-    sg:priority 2 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegManifest ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusOk }
-WHERE {
-  ?s a sg:DepthStage ;
-     sg:depthMaps ?m ;
-     sg:previousStage ?p .
-  ?p sg:stageStatus sg:StatusOk .
-  FILTER (?m > 0)
-}""" .
-
-# =====================================================================
-#  СЦЕНА 4. КОНВЕРТАЦИЯ И КОНТРАКТ ДАННЫХ
-# =====================================================================
-sg:R04 a sg:Rule ;
-    rdfs:label "R04" ;
-    sg:ruleId "R04" ;
-    sg:scope sg:SCN-4 ;
-    sg:precondition "карты глубины получены"@ru ;
-    sg:ruleText "ЕСЛИ потоков ровно на один меньше числа кадров ТО контракт данных выполнен"@ru ;
-    sg:priority 2 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegDataContract ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:contractReady true }
-WHERE {
-  ?s a sg:ConvertStage ;
-     sg:flowFiles ?f ;
-     sg:previousStage ?p .
-  ?p sg:depthMaps ?n .
-  FILTER (?f = ?n - 1)
-}""" .
-
-sg:R05 a sg:Rule ;
-    rdfs:label "R05" ;
-    sg:ruleId "R05" ;
-    sg:recommendation "Остановить конвертацию и пересобрать поток: контракт SCARED нарушен"@ru ;
-    sg:addressee sg:C_MLEngineer ;
-    sg:scope sg:SCN-4 ;
-    sg:precondition "карты глубины получены"@ru ;
-    sg:ruleText "ЕСЛИ число потоков не равно кадрам минус один ТО контракт нарушен и стадия провалена"@ru ;
-    sg:priority 6 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegDataContract ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusFailed ; sg:contractReady false }
-WHERE {
-  ?s a sg:ConvertStage ;
-     sg:flowFiles ?f ;
-     sg:previousStage ?p .
-  ?p sg:depthMaps ?n .
-  FILTER (?f != ?n - 1)
-}""" .
-
-sg:R06 a sg:Rule ;
-    rdfs:label "R06" ;
-    sg:ruleId "R06" ;
-    sg:scope sg:SCN-4 ;
-    sg:precondition "глубина готова"@ru ;
-    sg:ruleText "ЕСЛИ depth выполнена И контракт выполнен ТО convert выполнена"@ru ;
-    sg:priority 2 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegManifest ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusOk }
-WHERE {
-  ?s a sg:ConvertStage ;
-     sg:contractReady true ;
-     sg:previousStage ?p .
-  ?p sg:stageStatus sg:StatusOk .
-}""" .
-
-# =====================================================================
-#  СЦЕНА 5. ОБУЧЕНИЕ
-# =====================================================================
-sg:R07 a sg:Rule ;
-    rdfs:label "R07" ;
-    sg:ruleId "R07" ;
-    sg:scope sg:SCN-5 ;
-    sg:precondition "датасет собран"@ru ;
-    sg:ruleText "ЕСЛИ контракт выполнен И стадия требует GPU ТО train выполнена"@ru ;
-    sg:priority 2 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegGpuSingle ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusOk }
-WHERE {
-  ?s a sg:TrainStage ;
-     sg:requiresGpu true ;
-     sg:previousStage ?p .
-  ?p a sg:ConvertStage ;
-     sg:contractReady true .
-}""" .
-
-sg:R08 a sg:Rule ;
-    rdfs:label "R08" ;
-    sg:ruleId "R08" ;
-    sg:scope sg:SCN-5 ;
-    sg:precondition "обучение завершено"@ru ;
-    sg:ruleText "ЕСЛИ итераций не меньше 5000 ТО точек оценки хватает"@ru ;
-    sg:priority 2 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegEvalGrid ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:evalGridEnough true }
-WHERE {
-  ?s a sg:TrainStage ;
-     sg:iterations ?i .
-  FILTER (?i >= 5000)
-}""" .
-
-sg:R23 a sg:Rule ;
-    rdfs:label "R23" ;
-    sg:ruleId "R23" ;
-    sg:recommendation "Прервать обучение по таймауту, сохранить чекпоинты и увеличить timeout_s"@ru ;
-    sg:addressee sg:C_MLEngineer ;
-    sg:scope sg:SCN-5 ;
-    sg:precondition "обучение запущено"@ru ;
-    sg:ruleText "ЕСЛИ время обучения больше таймаута ТО стадия train провалена"@ru ;
-    sg:priority 8 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegGpuSingle ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusFailed }
-WHERE {
-  ?s a sg:TrainStage ;
-     sg:trainDurationS ?d ;
-     sg:stageTimeoutS ?t .
-  FILTER (?d > ?t)
-}""" .
-
-# =====================================================================
-#  СЦЕНА 6. ОЦЕНКА МЕТРИК
-# =====================================================================
-sg:R09 a sg:Rule ;
-    rdfs:label "R09" ;
-    sg:ruleId "R09" ;
-    sg:scope sg:SCN-6 ;
-    sg:precondition "обучение завершено"@ru ;
-    sg:ruleText "ЕСЛИ train выполнена И точек метрик больше нуля ТО evaluate выполнена"@ru ;
-    sg:priority 2 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegEvalGrid ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusOk }
-WHERE {
-  ?s a sg:EvaluateStage ;
-     sg:metricsPoints ?n ;
-     sg:previousStage ?p .
-  ?p sg:stageStatus sg:StatusOk .
-  FILTER (?n >= 1)
-}""" .
-
-sg:R10 a sg:Rule ;
-    rdfs:label "R10" ;
-    sg:ruleId "R10" ;
-    sg:recommendation "Остановить регистрацию версии: в логе нет точек оценки, перезапустить evaluate"@ru ;
-    sg:addressee sg:C_MLEngineer ;
-    sg:scope sg:SCN-6 ;
-    sg:precondition "лог обучения существует"@ru ;
-    sg:ruleText "ЕСЛИ в логе нет точек оценки ТО стадия evaluate провалена"@ru ;
-    sg:priority 7 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegEvalGrid ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusFailed }
-WHERE {
-  ?s a sg:EvaluateStage ;
-     sg:metricsPoints ?n .
-  FILTER (?n = 0)
-}""" .
-
-sg:R11 a sg:Rule ;
-    rdfs:label "R11" ;
-    sg:ruleId "R11" ;
-    sg:scope sg:SCN-6 ;
-    sg:precondition "точки метрик получены"@ru ;
-    sg:ruleText "ЕСЛИ evaluate выполнена И PSNR с SSIM больше нуля ТО метрики пригодны"@ru ;
-    sg:priority 2 ;
-    sg:specificity 3 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegEvalGrid ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:metricsReady true }
-WHERE {
-  ?s a sg:EvaluateStage ;
-     sg:finalPsnr ?p ;
-     sg:finalSsim ?m ;
-     sg:stageStatus sg:StatusOk .
-  FILTER (?p > 0 && ?m > 0)
-}""" .
-
-sg:R24 a sg:Rule ;
-    rdfs:label "R24" ;
-    sg:ruleId "R24" ;
-    sg:scope sg:SCN-6 ;
-    sg:precondition "метрики разобраны"@ru ;
-    sg:ruleText "ЕСЛИ интервал оценки не равен 5000 ТО выставить предупреждение сетки"@ru ;
-    sg:priority 4 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegEvalGrid ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:gridWarning true }
-WHERE {
-  ?s a sg:EvaluateStage ;
-     sg:evalInterval ?i .
-  FILTER (?i != 5000)
-}""" .
-
-# =====================================================================
-#  СЦЕНА 7. РЕГИСТРАЦИЯ И ПОЛИТИКА ПРОДВИЖЕНИЯ
-# =====================================================================
-sg:R12 a sg:Rule ;
-    rdfs:label "R12" ;
-    sg:ruleId "R12" ;
-    sg:scope sg:SCN-7 ;
-    sg:precondition "метрики пригодны"@ru ;
-    sg:ruleText "ЕСЛИ метрики пригодны ТО стадия register выполнена"@ru ;
-    sg:priority 2 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegMlflowDb ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?s sg:stageStatus sg:StatusOk }
-WHERE {
-  ?s a sg:RegisterStage ;
-     sg:previousStage ?p .
-  ?p sg:metricsReady true .
-}""" .
-
-sg:R13 a sg:Rule ;
-    rdfs:label "R13" ;
-    sg:ruleId "R13" ;
-    sg:recommendation "Продвинуть первую версию: чемпиона ещё нет, назначить алиас champion"@ru ;
-    sg:addressee sg:C_MLEngineer ;
-    sg:scope sg:SCN-7 ;
-    sg:precondition "версия зарегистрирована"@ru ;
-    sg:ruleText "ЕСЛИ чемпиона ещё не было ТО версия продвигается"@ru ;
-    sg:priority 3 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegPromotion ;
-    sg:conflictGroup sg:CG-Promotion ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?m sg:promoted true }
-WHERE {
-  ?m a sg:ModelVersion ;
-     sg:championBefore 0 .
-}""" .
-
-sg:R14 a sg:Rule ;
-    rdfs:label "R14" ;
-    sg:ruleId "R14" ;
-    sg:recommendation "Продвинуть кандидата: прирост метрики достиг min_delta, назначить алиас champion"@ru ;
-    sg:addressee sg:C_MLEngineer ;
-    sg:scope sg:SCN-7 ;
-    sg:precondition "метрики кандидата и чемпиона известны"@ru ;
-    sg:ruleText "ЕСЛИ PSNR кандидата не хуже PSNR чемпиона ТО решение продвинуть"@ru ;
-    sg:priority 5 ;
-    sg:specificity 4 ;
-    sg:postAction "log_promotion_decision" ;
-    sg:source sg:C_RegPromotion ;
-    sg:conflictGroup sg:CG-Promotion ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?m sg:promotionDecision sg:DecisionPromote }
-WHERE {
-  ?m a sg:ModelVersion ;
-     sg:championBefore ?b ;
-     sg:modelPsnr ?p .
-  ?c a sg:ChampionAlias ;
-     sg:aliasVersion ?b ;
-     sg:aliasPsnr ?cp .
-  FILTER (?p >= ?cp)
-}""" .
-
-sg:R15 a sg:Rule ;
-    rdfs:label "R15" ;
-    sg:ruleId "R15" ;
-    sg:recommendation "Не продвигать кандидата: прирост меньше min_delta, чемпион остаётся прежним"@ru ;
-    sg:addressee sg:C_Supervisor ;
-    sg:scope sg:SCN-7 ;
-    sg:precondition "порог min_delta известен"@ru ;
-    sg:ruleText "ЕСЛИ прирост меньше min_delta ТО оставить кандидатом"@ru ;
-    sg:priority 6 ;
-    sg:specificity 4 ;
-    sg:postAction "log_promotion_decision" ;
-    sg:source sg:C_RegPromotion ;
-    sg:conflictGroup sg:CG-Promotion ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?m sg:promotionDecision sg:DecisionKeep }
-WHERE {
-  ?m a sg:ModelVersion ;
-     sg:championBefore ?b ;
-     sg:modelPsnr ?p .
-  ?c a sg:ChampionAlias ;
-     sg:aliasVersion ?b ;
-     sg:aliasPsnr ?cp .
-  ?r a sg:RegisterStage ;
-     sg:minDelta ?d .
-  FILTER (?p - ?cp < ?d)
-}""" .
-
-sg:R16 a sg:Rule ;
-    rdfs:label "R16" ;
-    sg:ruleId "R16" ;
-    sg:recommendation "Не продвигать кандидата: он хуже чемпиона, оставить прежний алиас champion"@ru ;
-    sg:addressee sg:C_Supervisor ;
-    sg:scope sg:SCN-7 ;
-    sg:precondition "метрики кандидата и чемпиона известны"@ru ;
-    sg:ruleText "ЕСЛИ PSNR кандидата хуже чемпиона ТО оставить кандидатом"@ru ;
-    sg:priority 7 ;
-    sg:specificity 5 ;
-    sg:postAction "log_promotion_decision" ;
-    sg:source sg:C_RegPromotion ;
-    sg:conflictGroup sg:CG-Promotion ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?m sg:promotionDecision sg:DecisionKeep }
-WHERE {
-  ?m a sg:ModelVersion ;
-     sg:championBefore ?b ;
-     sg:modelPsnr ?p .
-  ?c a sg:ChampionAlias ;
-     sg:aliasVersion ?b ;
-     sg:aliasPsnr ?cp .
-  FILTER (?p < ?cp)
-}""" .
-
-# =====================================================================
-#  СЦЕНА 8. СВЕРКА С РУКОВОДИТЕЛЕМ
-# =====================================================================
-sg:R17 a sg:Rule ;
-    rdfs:label "R17" ;
-    sg:ruleId "R17" ;
-    sg:recommendation "Передать отчёт как утверждённый: версия продвинута и утверждена руководителем"@ru ;
-    sg:addressee sg:C_Supervisor ;
-    sg:scope sg:SCN-8 ;
-    sg:precondition "решение о продвижении объявлено"@ru ;
-    sg:ruleText "ЕСЛИ версия продвинута И утверждена руководителем ТО отчёт утверждён"@ru ;
-    sg:priority 3 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegSupervisorReview ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?m sg:reportStatus sg:ReportApproved }
-WHERE {
-  ?m a sg:ModelVersion ;
-     sg:promoted true ;
-     sg:supervisorApproved true .
-}""" .
-
-sg:R18 a sg:Rule ;
-    rdfs:label "R18" ;
-    sg:ruleId "R18" ;
-    sg:recommendation "Запросить у научного руководителя утверждение выводов эксперимента"@ru ;
-    sg:addressee sg:C_Investigator ;
-    sg:scope sg:SCN-8 ;
-    sg:precondition "решение о продвижении объявлено"@ru ;
-    sg:ruleText "ЕСЛИ выводы не утверждены ТО отчёт ждёт утверждения"@ru ;
-    sg:priority 4 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegSupervisorReview ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?m sg:reportStatus sg:ReportPending }
-WHERE {
-  ?m a sg:ModelVersion ;
-     sg:supervisorApproved false .
-}""" .
-
-# =====================================================================
-#  СЦЕНА 9. ЗАВЕРШЕНИЕ ПРОГОНА
-# =====================================================================
-sg:R19 a sg:Rule ;
-    rdfs:label "R19" ;
-    sg:ruleId "R19" ;
-    sg:recommendation "Прогон готов к отчёту: выгрузить метрики и трассы в расчётно-пояснительную записку"@ru ;
-    sg:addressee sg:C_Investigator ;
-    sg:scope sg:SCN-9 ;
-    sg:precondition "все стадии выполнены"@ru ;
-    sg:ruleText "ЕСЛИ каждая из шести стадий выполнена ТО прогон готов к отчёту"@ru ;
-    sg:priority 3 ;
-    sg:specificity 6 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegManifest ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?run sg:runStatus sg:RunReadyForReport }
-WHERE {
-  ?run a sg:RunInstance .
-  ?p a sg:PrepareStage ; sg:stageStatus sg:StatusOk .
-  ?d a sg:DepthStage ; sg:stageStatus sg:StatusOk .
-  ?c a sg:ConvertStage ; sg:stageStatus sg:StatusOk .
-  ?t a sg:TrainStage ; sg:stageStatus sg:StatusOk .
-  ?e a sg:EvaluateStage ; sg:stageStatus sg:StatusOk .
-  ?g a sg:RegisterStage ; sg:stageStatus sg:StatusOk .
-}""" .
-
-sg:R20 a sg:Rule ;
-    rdfs:label "R20" ;
-    sg:ruleId "R20" ;
-    sg:recommendation "Остановить прогон и показать проваленную стадию"@ru ;
-    sg:addressee sg:C_Investigator ;
-    sg:scope sg:SCN-9 ;
-    sg:precondition "хотя бы одна стадия провалена"@ru ;
-    sg:ruleText "ЕСЛИ есть проваленная стадия ТО прогон заблокирован"@ru ;
-    sg:priority 8 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegManifest ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?run sg:runStatus sg:RunBlocked }
-WHERE {
-  ?run a sg:RunInstance .
-  ?s a sg:Stage ;
-     sg:stageStatus sg:StatusFailed .
-}""" .
-
-sg:R21 a sg:Rule ;
-    rdfs:label "R21" ;
-    sg:ruleId "R21" ;
-    sg:recommendation "Кэш горячий: повторные прогоны запускать без пересчёта стадий"@ru ;
-    sg:addressee sg:C_DevOpsEngineer ;
-    sg:scope sg:SCN-9 ;
-    sg:precondition "доля кэша известна"@ru ;
-    sg:ruleText "ЕСЛИ доля кэшированных стадий не меньше 0.8 ТО кэш горячий"@ru ;
-    sg:priority 2 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegIdempotency ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?run sg:cacheClass sg:CacheHot }
-WHERE {
-  ?run a sg:RunInstance ;
-       sg:runCacheShare ?c .
-  FILTER (?c >= 0.8)
-}""" .
-
-sg:R22 a sg:Rule ;
-    rdfs:label "R22" ;
-    sg:ruleId "R22" ;
-    sg:recommendation "Кэш холодный: проверить зависимости стадий перед повторным прогоном"@ru ;
-    sg:addressee sg:C_DevOpsEngineer ;
-    sg:scope sg:SCN-9 ;
-    sg:precondition "доля кэша известна"@ru ;
-    sg:ruleText "ЕСЛИ доля кэшированных стадий меньше 0.8 ТО кэш холодный"@ru ;
-    sg:priority 2 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegIdempotency ;
-    sg:ruleStatus "active" ;
-    sg:core """PREFIX sg: <http://example.org/gaussurg#>
-INSERT { ?run sg:cacheClass sg:CacheCold }
-WHERE {
-  ?run a sg:RunInstance ;
-       sg:runCacheShare ?c .
-  FILTER (?c < 0.8)
-}""" .
-
-# =====================================================================
-#  ПРАВИЛА МЕТОДА РЕКОНСТРУКЦИИ (вторая сцена приёмки)
-# =====================================================================
-sg:CG-ClinicalFit a owl:Class ; rdfs:label "Группа конфликта: клиническая пригодность"@ru .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 sg:CP-ClinicalFit a sg:ConflictPolicy ;
     rdfs:label "Конфликт по клинической пригодности"@ru ;
@@ -602,103 +10,617 @@ sg:CP-ClinicalFit a sg:ConflictPolicy ;
     sg:strategy "priority" ;
     skos:definition "Ошибка глубины важнее числа ракурсов: при расхождении кейс не признаётся пригодным."@ru .
 
+sg:CP-Promotion a sg:ConflictPolicy ;
+    rdfs:label "Конфликт по решению о продвижении"@ru ;
+    sg:conflictGroup sg:CG-Promotion ;
+    sg:strategy "priority" ;
+    skos:definition "Побеждает правило с большим приоритетом: запрет продвижения важнее разрешения, поэтому при равенстве метрик чемпион не меняется."@ru .
+
+sg:R01 a sg:Rule ;
+    rdfs:label "R01" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusOk }\r
+WHERE {\r
+  ?s a sg:PrepareStage ;\r
+     sg:framesUsed ?n .\r
+  FILTER (?n >= 8)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "клип получен"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R01" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ кадров в прогоне не меньше 8 ТО стадия prepare выполнена"@ru ;
+    sg:scope sg:SCN-2 ;
+    sg:source sg:C_RegManifest ;
+    sg:specificity 2 .
+
+sg:R02 a sg:Rule ;
+    rdfs:label "R02" ;
+    sg:addressee sg:C_Investigator ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusFailed }\r
+WHERE {\r
+  ?s a sg:PrepareStage ;\r
+     sg:framesUsed ?n .\r
+  FILTER (?n < 8)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "клип получен"@ru ;
+    sg:priority 6 ;
+    sg:recommendation "Отклонить клип и запросить запись не короче 8 кадров"@ru ;
+    sg:ruleId "R02" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ кадров меньше 8 ТО стадия prepare провалена"@ru ;
+    sg:scope sg:SCN-2 ;
+    sg:source sg:C_RegDataContract ;
+    sg:specificity 2 .
+
+sg:R03 a sg:Rule ;
+    rdfs:label "R03" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusOk }\r
+WHERE {\r
+  ?s a sg:DepthStage ;\r
+     sg:depthMaps ?m ;\r
+     sg:previousStage ?p .\r
+  ?p sg:stageStatus sg:StatusOk .\r
+  FILTER (?m > 0)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "кадры подготовлены"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R03" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ prepare выполнен И карт глубины больше нуля ТО depth выполнена"@ru ;
+    sg:scope sg:SCN-3 ;
+    sg:source sg:C_RegManifest ;
+    sg:specificity 3 .
+
+sg:R04 a sg:Rule ;
+    rdfs:label "R04" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:contractReady true }\r
+WHERE {\r
+  ?s a sg:ConvertStage ;\r
+     sg:flowFiles ?f ;\r
+     sg:previousStage ?p .\r
+  ?p sg:depthMaps ?n .\r
+  FILTER (?f = ?n - 1)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "карты глубины получены"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R04" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ потоков ровно на один меньше числа кадров ТО контракт данных выполнен"@ru ;
+    sg:scope sg:SCN-4 ;
+    sg:source sg:C_RegDataContract ;
+    sg:specificity 3 .
+
+sg:R05 a sg:Rule ;
+    rdfs:label "R05" ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusFailed ; sg:contractReady false }\r
+WHERE {\r
+  ?s a sg:ConvertStage ;\r
+     sg:flowFiles ?f ;\r
+     sg:previousStage ?p .\r
+  ?p sg:depthMaps ?n .\r
+  FILTER (?f != ?n - 1)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "карты глубины получены"@ru ;
+    sg:priority 6 ;
+    sg:recommendation "Остановить конвертацию и пересобрать поток: контракт SCARED нарушен"@ru ;
+    sg:ruleId "R05" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ число потоков не равно кадрам минус один ТО контракт нарушен и стадия провалена"@ru ;
+    sg:scope sg:SCN-4 ;
+    sg:source sg:C_RegDataContract ;
+    sg:specificity 3 .
+
+sg:R06 a sg:Rule ;
+    rdfs:label "R06" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusOk }\r
+WHERE {\r
+  ?s a sg:ConvertStage ;\r
+     sg:contractReady true ;\r
+     sg:previousStage ?p .\r
+  ?p sg:stageStatus sg:StatusOk .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "глубина готова"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R06" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ depth выполнена И контракт выполнен ТО convert выполнена"@ru ;
+    sg:scope sg:SCN-4 ;
+    sg:source sg:C_RegManifest ;
+    sg:specificity 3 .
+
+sg:R07 a sg:Rule ;
+    rdfs:label "R07" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusOk }\r
+WHERE {\r
+  ?s a sg:TrainStage ;\r
+     sg:requiresGpu true ;\r
+     sg:previousStage ?p .\r
+  ?p a sg:ConvertStage ;\r
+     sg:contractReady true .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "датасет собран"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R07" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ контракт выполнен И стадия требует GPU ТО train выполнена"@ru ;
+    sg:scope sg:SCN-5 ;
+    sg:source sg:C_RegGpuSingle ;
+    sg:specificity 3 .
+
+sg:R08 a sg:Rule ;
+    rdfs:label "R08" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:evalGridEnough true }\r
+WHERE {\r
+  ?s a sg:TrainStage ;\r
+     sg:iterations ?i .\r
+  FILTER (?i >= 5000)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "обучение завершено"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R08" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ итераций не меньше 5000 ТО точек оценки хватает"@ru ;
+    sg:scope sg:SCN-5 ;
+    sg:source sg:C_RegEvalGrid ;
+    sg:specificity 1 .
+
+sg:R09 a sg:Rule ;
+    rdfs:label "R09" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusOk }\r
+WHERE {\r
+  ?s a sg:EvaluateStage ;\r
+     sg:metricsPoints ?n ;\r
+     sg:previousStage ?p .\r
+  ?p sg:stageStatus sg:StatusOk .\r
+  FILTER (?n >= 1)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "обучение завершено"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R09" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ train выполнена И точек метрик больше нуля ТО evaluate выполнена"@ru ;
+    sg:scope sg:SCN-6 ;
+    sg:source sg:C_RegEvalGrid ;
+    sg:specificity 3 .
+
+sg:R10 a sg:Rule ;
+    rdfs:label "R10" ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusFailed }\r
+WHERE {\r
+  ?s a sg:EvaluateStage ;\r
+     sg:metricsPoints ?n .\r
+  FILTER (?n = 0)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "лог обучения существует"@ru ;
+    sg:priority 7 ;
+    sg:recommendation "Остановить регистрацию версии: в логе нет точек оценки, перезапустить evaluate"@ru ;
+    sg:ruleId "R10" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ в логе нет точек оценки ТО стадия evaluate провалена"@ru ;
+    sg:scope sg:SCN-6 ;
+    sg:source sg:C_RegEvalGrid ;
+    sg:specificity 1 .
+
+sg:R11 a sg:Rule ;
+    rdfs:label "R11" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:metricsReady true }\r
+WHERE {\r
+  ?s a sg:EvaluateStage ;\r
+     sg:finalPsnr ?p ;\r
+     sg:finalSsim ?m ;\r
+     sg:stageStatus sg:StatusOk .\r
+  FILTER (?p > 0 && ?m > 0)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "точки метрик получены"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R11" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ evaluate выполнена И PSNR с SSIM больше нуля ТО метрики пригодны"@ru ;
+    sg:scope sg:SCN-6 ;
+    sg:source sg:C_RegEvalGrid ;
+    sg:specificity 3 .
+
+sg:R12 a sg:Rule ;
+    rdfs:label "R12" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusOk }\r
+WHERE {\r
+  ?s a sg:RegisterStage ;\r
+     sg:previousStage ?p .\r
+  ?p sg:metricsReady true .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "метрики пригодны"@ru ;
+    sg:priority 2 ;
+    sg:ruleId "R12" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ метрики пригодны ТО стадия register выполнена"@ru ;
+    sg:scope sg:SCN-7 ;
+    sg:source sg:C_RegMlflowDb ;
+    sg:specificity 2 .
+
+sg:R13 a sg:Rule ;
+    rdfs:label "R13" ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:conflictGroup sg:CG-Promotion ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?m sg:promoted true }\r
+WHERE {\r
+  ?m a sg:ModelVersion ;\r
+     sg:championBefore 0 .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "версия зарегистрирована"@ru ;
+    sg:priority 3 ;
+    sg:recommendation "Продвинуть первую версию: чемпиона ещё нет, назначить алиас champion"@ru ;
+    sg:ruleId "R13" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ чемпиона ещё не было ТО версия продвигается"@ru ;
+    sg:scope sg:SCN-7 ;
+    sg:source sg:C_RegPromotion ;
+    sg:specificity 2 .
+
+sg:R14 a sg:Rule ;
+    rdfs:label "R14" ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:conflictGroup sg:CG-Promotion ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?m sg:promotionDecision sg:DecisionPromote }\r
+WHERE {\r
+  ?m a sg:ModelVersion ;\r
+     sg:championBefore ?b ;\r
+     sg:modelPsnr ?p .\r
+  ?c a sg:ChampionAlias ;\r
+     sg:aliasVersion ?b ;\r
+     sg:aliasPsnr ?cp .\r
+  FILTER (?p >= ?cp)\r
+}""" ;
+    sg:postAction "log_promotion_decision" ;
+    sg:precondition "метрики кандидата и чемпиона известны"@ru ;
+    sg:priority 5 ;
+    sg:recommendation "Продвинуть кандидата: прирост метрики достиг min_delta, назначить алиас champion"@ru ;
+    sg:ruleId "R14" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ PSNR кандидата не хуже PSNR чемпиона ТО решение продвинуть"@ru ;
+    sg:scope sg:SCN-7 ;
+    sg:source sg:C_RegPromotion ;
+    sg:specificity 4 .
+
+sg:R15 a sg:Rule ;
+    rdfs:label "R15" ;
+    sg:addressee sg:C_Supervisor ;
+    sg:conflictGroup sg:CG-Promotion ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?m sg:promotionDecision sg:DecisionKeep }\r
+WHERE {\r
+  ?m a sg:ModelVersion ;\r
+     sg:championBefore ?b ;\r
+     sg:modelPsnr ?p .\r
+  ?c a sg:ChampionAlias ;\r
+     sg:aliasVersion ?b ;\r
+     sg:aliasPsnr ?cp .\r
+  ?r a sg:RegisterStage ;\r
+     sg:minDelta ?d .\r
+  FILTER (?p - ?cp < ?d)\r
+}""" ;
+    sg:postAction "log_promotion_decision" ;
+    sg:precondition "порог min_delta известен"@ru ;
+    sg:priority 6 ;
+    sg:recommendation "Не продвигать кандидата: прирост меньше min_delta, чемпион остаётся прежним"@ru ;
+    sg:ruleId "R15" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ прирост меньше min_delta ТО оставить кандидатом"@ru ;
+    sg:scope sg:SCN-7 ;
+    sg:source sg:C_RegPromotion ;
+    sg:specificity 4 .
+
+sg:R16 a sg:Rule ;
+    rdfs:label "R16" ;
+    sg:addressee sg:C_Supervisor ;
+    sg:conflictGroup sg:CG-Promotion ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?m sg:promotionDecision sg:DecisionKeep }\r
+WHERE {\r
+  ?m a sg:ModelVersion ;\r
+     sg:championBefore ?b ;\r
+     sg:modelPsnr ?p .\r
+  ?c a sg:ChampionAlias ;\r
+     sg:aliasVersion ?b ;\r
+     sg:aliasPsnr ?cp .\r
+  FILTER (?p < ?cp)\r
+}""" ;
+    sg:postAction "log_promotion_decision" ;
+    sg:precondition "метрики кандидата и чемпиона известны"@ru ;
+    sg:priority 7 ;
+    sg:recommendation "Не продвигать кандидата: он хуже чемпиона, оставить прежний алиас champion"@ru ;
+    sg:ruleId "R16" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ PSNR кандидата хуже чемпиона ТО оставить кандидатом"@ru ;
+    sg:scope sg:SCN-7 ;
+    sg:source sg:C_RegPromotion ;
+    sg:specificity 5 .
+
+sg:R17 a sg:Rule ;
+    rdfs:label "R17" ;
+    sg:addressee sg:C_Supervisor ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?m sg:reportStatus sg:ReportApproved }\r
+WHERE {\r
+  ?m a sg:ModelVersion ;\r
+     sg:promoted true ;\r
+     sg:supervisorApproved true .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "решение о продвижении объявлено"@ru ;
+    sg:priority 3 ;
+    sg:recommendation "Передать отчёт как утверждённый: версия продвинута и утверждена руководителем"@ru ;
+    sg:ruleId "R17" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ версия продвинута И утверждена руководителем ТО отчёт утверждён"@ru ;
+    sg:scope sg:SCN-8 ;
+    sg:source sg:C_RegSupervisorReview ;
+    sg:specificity 2 .
+
+sg:R18 a sg:Rule ;
+    rdfs:label "R18" ;
+    sg:addressee sg:C_Investigator ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?m sg:reportStatus sg:ReportPending }\r
+WHERE {\r
+  ?m a sg:ModelVersion ;\r
+     sg:supervisorApproved false .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "решение о продвижении объявлено"@ru ;
+    sg:priority 4 ;
+    sg:recommendation "Запросить у научного руководителя утверждение выводов эксперимента"@ru ;
+    sg:ruleId "R18" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ выводы не утверждены ТО отчёт ждёт утверждения"@ru ;
+    sg:scope sg:SCN-8 ;
+    sg:source sg:C_RegSupervisorReview ;
+    sg:specificity 1 .
+
+sg:R19 a sg:Rule ;
+    rdfs:label "R19" ;
+    sg:addressee sg:C_Investigator ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?run sg:runStatus sg:RunReadyForReport }\r
+WHERE {\r
+  ?run a sg:RunInstance .\r
+  ?p a sg:PrepareStage ; sg:stageStatus sg:StatusOk .\r
+  ?d a sg:DepthStage ; sg:stageStatus sg:StatusOk .\r
+  ?c a sg:ConvertStage ; sg:stageStatus sg:StatusOk .\r
+  ?t a sg:TrainStage ; sg:stageStatus sg:StatusOk .\r
+  ?e a sg:EvaluateStage ; sg:stageStatus sg:StatusOk .\r
+  ?g a sg:RegisterStage ; sg:stageStatus sg:StatusOk .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "все стадии выполнены"@ru ;
+    sg:priority 3 ;
+    sg:recommendation "Прогон готов к отчёту: выгрузить метрики и трассы в расчётно-пояснительную записку"@ru ;
+    sg:ruleId "R19" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ каждая из шести стадий выполнена ТО прогон готов к отчёту"@ru ;
+    sg:scope sg:SCN-9 ;
+    sg:source sg:C_RegManifest ;
+    sg:specificity 6 .
+
+sg:R20 a sg:Rule ;
+    rdfs:label "R20" ;
+    sg:addressee sg:C_Investigator ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?run sg:runStatus sg:RunBlocked }\r
+WHERE {\r
+  ?run a sg:RunInstance .\r
+  ?s a sg:Stage ;\r
+     sg:stageStatus sg:StatusFailed .\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "хотя бы одна стадия провалена"@ru ;
+    sg:priority 8 ;
+    sg:recommendation "Остановить прогон и показать проваленную стадию"@ru ;
+    sg:ruleId "R20" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ есть проваленная стадия ТО прогон заблокирован"@ru ;
+    sg:scope sg:SCN-9 ;
+    sg:source sg:C_RegManifest ;
+    sg:specificity 2 .
+
+sg:R21 a sg:Rule ;
+    rdfs:label "R21" ;
+    sg:addressee sg:C_DevOpsEngineer ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?run sg:cacheClass sg:CacheHot }\r
+WHERE {\r
+  ?run a sg:RunInstance ;\r
+       sg:runCacheShare ?c .\r
+  FILTER (?c >= 0.8)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "доля кэша известна"@ru ;
+    sg:priority 2 ;
+    sg:recommendation "Кэш горячий: повторные прогоны запускать без пересчёта стадий"@ru ;
+    sg:ruleId "R21" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ доля кэшированных стадий не меньше 0.8 ТО кэш горячий"@ru ;
+    sg:scope sg:SCN-9 ;
+    sg:source sg:C_RegIdempotency ;
+    sg:specificity 2 .
+
+sg:R22 a sg:Rule ;
+    rdfs:label "R22" ;
+    sg:addressee sg:C_DevOpsEngineer ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?run sg:cacheClass sg:CacheCold }\r
+WHERE {\r
+  ?run a sg:RunInstance ;\r
+       sg:runCacheShare ?c .\r
+  FILTER (?c < 0.8)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "доля кэша известна"@ru ;
+    sg:priority 2 ;
+    sg:recommendation "Кэш холодный: проверить зависимости стадий перед повторным прогоном"@ru ;
+    sg:ruleId "R22" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ доля кэшированных стадий меньше 0.8 ТО кэш холодный"@ru ;
+    sg:scope sg:SCN-9 ;
+    sg:source sg:C_RegIdempotency ;
+    sg:specificity 2 .
+
+sg:R23 a sg:Rule ;
+    rdfs:label "R23" ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:stageStatus sg:StatusFailed }\r
+WHERE {\r
+  ?s a sg:TrainStage ;\r
+     sg:trainDurationS ?d ;\r
+     sg:stageTimeoutS ?t .\r
+  FILTER (?d > ?t)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "обучение запущено"@ru ;
+    sg:priority 8 ;
+    sg:recommendation "Прервать обучение по таймауту, сохранить чекпоинты и увеличить timeout_s"@ru ;
+    sg:ruleId "R23" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ время обучения больше таймаута ТО стадия train провалена"@ru ;
+    sg:scope sg:SCN-5 ;
+    sg:source sg:C_RegGpuSingle ;
+    sg:specificity 2 .
+
+sg:R24 a sg:Rule ;
+    rdfs:label "R24" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>\r
+INSERT { ?s sg:gridWarning true }\r
+WHERE {\r
+  ?s a sg:EvaluateStage ;\r
+     sg:evalInterval ?i .\r
+  FILTER (?i != 5000)\r
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "метрики разобраны"@ru ;
+    sg:priority 4 ;
+    sg:ruleId "R24" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ интервал оценки не равен 5000 ТО выставить предупреждение сетки"@ru ;
+    sg:scope sg:SCN-6 ;
+    sg:source sg:C_RegEvalGrid ;
+    sg:specificity 2 .
+
 sg:R26 a sg:Rule ;
     rdfs:label "R26" ;
-    sg:ruleId "R26" ;
-    sg:scope sg:SCN-C2 ;
-    sg:precondition "модель поля получена"@ru ;
-    sg:ruleText "ЕСЛИ гауссовых примитивов не меньше 200000 ТО плотность поля достаточна"@ru ;
-    sg:priority 3 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegGaussianDensity ;
-    sg:recommendation "Плотность поля достаточна: можно синтезировать учебные ракурсы"@ru ;
     sg:addressee sg:C_MLEngineer ;
-    sg:ruleStatus "active" ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?f sg:fieldStatus sg:FieldDense }
 WHERE {
   ?f a sg:GaussianFieldAsset ;
      sg:gaussianCount ?g .
   FILTER (?g >= 200000)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "модель поля получена"@ru ;
+    sg:priority 3 ;
+    sg:recommendation "Плотность поля достаточна: можно синтезировать учебные ракурсы"@ru ;
+    sg:ruleId "R26" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ гауссовых примитивов не меньше 200000 ТО плотность поля достаточна"@ru ;
+    sg:scope sg:SCN-C2 ;
+    sg:source sg:C_RegGaussianDensity ;
+    sg:specificity 1 .
 
 sg:R27 a sg:Rule ;
     rdfs:label "R27" ;
-    sg:ruleId "R27" ;
-    sg:scope sg:SCN-C2 ;
-    sg:precondition "модель поля получена"@ru ;
-    sg:ruleText "ЕСЛИ гауссовых примитивов меньше 50000 ТО поле разреженное"@ru ;
-    sg:priority 6 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegGaussianDensity ;
-    sg:recommendation "Включить денсификацию и переобучить модель: примитивов меньше 50 тысяч"@ru ;
     sg:addressee sg:C_MLEngineer ;
-    sg:ruleStatus "active" ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?f sg:fieldStatus sg:FieldSparse }
 WHERE {
   ?f a sg:GaussianFieldAsset ;
      sg:gaussianCount ?g .
   FILTER (?g < 50000)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "модель поля получена"@ru ;
+    sg:priority 6 ;
+    sg:recommendation "Включить денсификацию и переобучить модель: примитивов меньше 50 тысяч"@ru ;
+    sg:ruleId "R27" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ гауссовых примитивов меньше 50000 ТО поле разреженное"@ru ;
+    sg:scope sg:SCN-C2 ;
+    sg:source sg:C_RegGaussianDensity ;
+    sg:specificity 1 .
 
 sg:R28 a sg:Rule ;
     rdfs:label "R28" ;
-    sg:ruleId "R28" ;
-    sg:scope sg:SCN-C3 ;
-    sg:precondition "позы восстановлены"@ru ;
-    sg:ruleText "ЕСЛИ дрейф позы больше 1.5 градуса ТО поза неустойчива"@ru ;
-    sg:priority 6 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegPoseDrift ;
-    sg:recommendation "Переинициализировать позы по ключевым кадрам: дрейф больше 1.5 градуса"@ru ;
     sg:addressee sg:C_MLEngineer ;
-    sg:ruleStatus "active" ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?p sg:poseStatus sg:PoseDriftHigh }
 WHERE {
   ?p a sg:PoseInitializerModule ;
      sg:poseDriftDeg ?d .
   FILTER (?d > 1.5)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "позы восстановлены"@ru ;
+    sg:priority 6 ;
+    sg:recommendation "Переинициализировать позы по ключевым кадрам: дрейф больше 1.5 градуса"@ru ;
+    sg:ruleId "R28" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ дрейф позы больше 1.5 градуса ТО поза неустойчива"@ru ;
+    sg:scope sg:SCN-C3 ;
+    sg:source sg:C_RegPoseDrift ;
+    sg:specificity 1 .
 
 sg:R29 a sg:Rule ;
     rdfs:label "R29" ;
-    sg:ruleId "R29" ;
-    sg:scope sg:SCN-C3 ;
-    sg:precondition "позы восстановлены"@ru ;
-    sg:ruleText "ЕСЛИ дрейф позы не больше 1.5 градуса ТО поза устойчива"@ru ;
-    sg:priority 2 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegPoseDrift ;
-    sg:recommendation "Поза устойчива: можно строить новые ракурсы"@ru ;
     sg:addressee sg:C_MLEngineer ;
-    sg:ruleStatus "active" ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?p sg:poseStatus sg:PoseStable }
 WHERE {
   ?p a sg:PoseInitializerModule ;
      sg:poseDriftDeg ?d .
   FILTER (?d <= 1.5)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "позы восстановлены"@ru ;
+    sg:priority 2 ;
+    sg:recommendation "Поза устойчива: можно строить новые ракурсы"@ru ;
+    sg:ruleId "R29" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ дрейф позы не больше 1.5 градуса ТО поза устойчива"@ru ;
+    sg:scope sg:SCN-C3 ;
+    sg:source sg:C_RegPoseDrift ;
+    sg:specificity 1 .
 
 sg:R30 a sg:Rule ;
     rdfs:label "R30" ;
-    sg:ruleId "R30" ;
-    sg:scope sg:SCN-C4 ;
-    sg:precondition "поле достаточно плотное"@ru ;
-    sg:ruleText "ЕСЛИ PSNR ракурса не ниже 18 дБ И плотность поля достаточна ТО ракурс принят"@ru ;
-    sg:priority 3 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegClinicalFitness ;
-    sg:recommendation "Ракурс принят в учебный кейс"@ru ;
     sg:addressee sg:C_SurgeonExpert ;
-    sg:ruleStatus "active" ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?v sg:viewStatus sg:ViewAccepted }
 WHERE {
@@ -707,65 +629,65 @@ WHERE {
   ?f a sg:GaussianFieldAsset ;
      sg:fieldStatus sg:FieldDense .
   FILTER (?p >= 18.0)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "поле достаточно плотное"@ru ;
+    sg:priority 3 ;
+    sg:recommendation "Ракурс принят в учебный кейс"@ru ;
+    sg:ruleId "R30" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ PSNR ракурса не ниже 18 дБ И плотность поля достаточна ТО ракурс принят"@ru ;
+    sg:scope sg:SCN-C4 ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:specificity 2 .
 
 sg:R31 a sg:Rule ;
     rdfs:label "R31" ;
-    sg:ruleId "R31" ;
-    sg:scope sg:SCN-C4 ;
-    sg:precondition "ракурс построен"@ru ;
-    sg:ruleText "ЕСЛИ PSNR ракурса ниже 18 дБ ТО ракурс отбракован"@ru ;
-    sg:priority 7 ;
-    sg:specificity 1 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegClinicalFitness ;
-    sg:recommendation "Не включать ракурс в кейс: PSNR ниже 18 дБ"@ru ;
     sg:addressee sg:C_SurgeonExpert ;
-    sg:ruleStatus "active" ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?v sg:viewStatus sg:ViewRejected }
 WHERE {
   ?v a sg:RenderViewAsset ;
      sg:viewPsnr ?p .
   FILTER (?p < 18.0)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "ракурс построен"@ru ;
+    sg:priority 7 ;
+    sg:recommendation "Не включать ракурс в кейс: PSNR ниже 18 дБ"@ru ;
+    sg:ruleId "R31" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ PSNR ракурса ниже 18 дБ ТО ракурс отбракован"@ru ;
+    sg:scope sg:SCN-C4 ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:specificity 1 .
 
 sg:R32 a sg:Rule ;
     rdfs:label "R32" ;
-    sg:ruleId "R32" ;
-    sg:scope sg:SCN-C5 ;
-    sg:precondition "ракурсы оценены"@ru ;
-    sg:ruleText "ЕСЛИ принято не менее двух ракурсов ТО кейс пригоден для разбора"@ru ;
-    sg:priority 4 ;
-    sg:specificity 1 ;
-    sg:postAction "log_promotion_decision" ;
-    sg:source sg:C_RegClinicalFitness ;
-    sg:conflictGroup sg:CG-ClinicalFit ;
-    sg:recommendation "Кейс пригоден для разбора: принято не менее двух ракурсов"@ru ;
     sg:addressee sg:C_SurgeonExpert ;
-    sg:ruleStatus "active" ;
+    sg:conflictGroup sg:CG-ClinicalFit ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?c sg:clinicalFit sg:FitForReview }
 WHERE {
   ?c a sg:TrainingCaseAsset ;
      sg:acceptedViews ?n .
   FILTER (?n >= 2)
-}""" .
+}""" ;
+    sg:postAction "log_promotion_decision" ;
+    sg:precondition "ракурсы оценены"@ru ;
+    sg:priority 4 ;
+    sg:recommendation "Кейс пригоден для разбора: принято не менее двух ракурсов"@ru ;
+    sg:ruleId "R32" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ принято не менее двух ракурсов ТО кейс пригоден для разбора"@ru ;
+    sg:scope sg:SCN-C5 ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:specificity 1 .
 
 sg:R33 a sg:Rule ;
     rdfs:label "R33" ;
-    sg:ruleId "R33" ;
-    sg:scope sg:SCN-C5 ;
-    sg:precondition "метрика глубины получена"@ru ;
-    sg:ruleText "ЕСЛИ ошибка глубины больше 2 мм ТО кейс не пригоден"@ru ;
-    sg:priority 8 ;
-    sg:specificity 2 ;
-    sg:postAction "log_event" ;
-    sg:source sg:C_RegClinicalFitness ;
-    sg:conflictGroup sg:CG-ClinicalFit ;
-    sg:recommendation "Кейс не пригоден: ошибка глубины выше 2 мм, вернуть на доработку"@ru ;
     sg:addressee sg:C_Supervisor ;
-    sg:ruleStatus "active" ;
+    sg:conflictGroup sg:CG-ClinicalFit ;
     sg:core """PREFIX sg: <http://example.org/gaussurg#>
 INSERT { ?c sg:clinicalFit sg:NotFit }
 WHERE {
@@ -773,4 +695,94 @@ WHERE {
   ?e a sg:EvaluateStage ;
      sg:depthErrorMm ?d .
   FILTER (?d > 2.0)
-}""" .
+}""" ;
+    sg:postAction "log_event" ;
+    sg:precondition "метрика глубины получена"@ru ;
+    sg:priority 8 ;
+    sg:recommendation "Кейс не пригоден: ошибка глубины выше 2 мм, вернуть на доработку"@ru ;
+    sg:ruleId "R33" ;
+    sg:ruleStatus "active" ;
+    sg:ruleText "ЕСЛИ ошибка глубины больше 2 мм ТО кейс не пригоден"@ru ;
+    sg:scope sg:SCN-C5 ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:specificity 2 .
+
+sg:addressee a owl:ObjectProperty ;
+    rdfs:label "кому адресована рекомендация"@ru ;
+    rdfs:domain sg:Rule .
+
+sg:conflictGroup a owl:ObjectProperty ;
+    rdfs:label "группа конфликта"@ru ;
+    rdfs:domain sg:Rule .
+
+sg:core a owl:DatatypeProperty ;
+    rdfs:label "ядро A -> B"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string ;
+    skos:definition "Запрос SPARQL Update: WHERE - условие A, INSERT - заключение B."@ru .
+
+sg:postAction a owl:DatatypeProperty ;
+    rdfs:label "постусловие N"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string .
+
+sg:precondition a owl:DatatypeProperty ;
+    rdfs:label "условие применимости P"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string .
+
+sg:priority a owl:DatatypeProperty ;
+    rdfs:label "приоритет"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:integer .
+
+sg:recommendation a owl:DatatypeProperty ;
+    rdfs:label "рекомендация пользователю"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string ;
+    skos:definition "Что сделать по итогам срабатывания правила."@ru .
+
+sg:ruleId a owl:DatatypeProperty ;
+    rdfs:label "имя правила i"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string .
+
+sg:ruleStatus a owl:DatatypeProperty ;
+    rdfs:label "статус правила"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string .
+
+sg:ruleText a owl:DatatypeProperty ;
+    rdfs:label "словесная форма"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string .
+
+sg:scope a owl:ObjectProperty ;
+    rdfs:label "сфера применения Q"@ru ;
+    rdfs:domain sg:Rule .
+
+sg:source a owl:ObjectProperty ;
+    rdfs:label "источник требования"@ru ;
+    rdfs:domain sg:Rule .
+
+sg:specificity a owl:DatatypeProperty ;
+    rdfs:label "специфичность"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:integer .
+
+sg:strategy a owl:DatatypeProperty ;
+    rdfs:label "стратегия"@ru ;
+    rdfs:range xsd:string .
+
+sg:ConflictPolicy a owl:Class ;
+    rdfs:label "Стратегия разрешения конфликта"@ru .
+
+sg:CG-ClinicalFit a owl:Class ;
+    rdfs:label "Группа конфликта: клиническая пригодность"@ru .
+
+sg:CG-Promotion a owl:Class ;
+    rdfs:label "Группа конфликта: решение о продвижении"@ru .
+
+sg:Rule a owl:Class ;
+    rdfs:label "Продукционное правило"@ru .
+
