@@ -1,0 +1,230 @@
+# =====================================================================
+#  GaussSurg KB - граф urn:kb:scenarios
+#  Фрейм-сценарий "Сквозной прогон эксперимента" процедуры контура
+#  SurgSplat: от клипа операции до утверждённого отчёта.
+# =====================================================================
+
+@prefix sg:   <http://example.org/gaussurg#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------
+# Метамодель сценария
+# ---------------------------------------------------------------------
+sg:Scenario a owl:Class ;
+    rdfs:label "Сценарий"@ru ;
+    sg:frameKind "scenario" ;
+    skos:definition "Фрейм-сценарий: процедура как упорядоченный набор сцен."@ru .
+
+sg:Scene a owl:Class ;
+    rdfs:label "Сцена"@ru ;
+    sg:frameKind "situation" ;
+    skos:definition "Фрейм-ситуация сценария со слотами предусловие, действие, результат, следующая сцена."@ru .
+
+sg:ScenarioRun a owl:Class ;
+    rdfs:label "Экземпляр сценария"@ru ;
+    sg:frameKind "instance" ;
+    skos:definition "Фрейм-экземпляр, который заполняется по ходу исполнения сценария."@ru .
+
+sg:firstScene a owl:ObjectProperty ; rdfs:label "первая сцена"@ru ; rdfs:domain sg:Scenario ; rdfs:range sg:Scene .
+sg:nextScene a owl:ObjectProperty ; rdfs:label "следующая сцена"@ru ; rdfs:domain sg:Scene ; rdfs:range sg:Scene ; sg:inheritance "U" .
+sg:transition a owl:ObjectProperty ; rdfs:label "переход"@ru ; rdfs:domain sg:Scene .
+sg:byRule a owl:ObjectProperty ; rdfs:label "переход по правилу"@ru ; rdfs:domain sg:Scene .
+sg:toScene a owl:ObjectProperty ; rdfs:label "в сцену"@ru ; rdfs:range sg:Scene .
+sg:fallbackScene a owl:ObjectProperty ; rdfs:label "сцена при невыполненном предусловии"@ru ; rdfs:domain sg:Scene ; rdfs:range sg:Scene .
+
+sg:sceneNumber a owl:DatatypeProperty ; rdfs:label "номер сцены"@ru ; rdfs:domain sg:Scene ; rdfs:range xsd:integer .
+sg:preconditionQuery a owl:DatatypeProperty ;
+    rdfs:label "предусловие"@ru ;
+    rdfs:domain sg:Scene ;
+    rdfs:range xsd:string ;
+    skos:definition "Запрос SPARQL ASK, который проверяет готовность сцены к исполнению."@ru .
+sg:actionText a owl:DatatypeProperty ; rdfs:label "действие"@ru ; rdfs:domain sg:Scene ; rdfs:range xsd:string .
+sg:resultText a owl:DatatypeProperty ; rdfs:label "результат"@ru ; rdfs:domain sg:Scene ; rdfs:range xsd:string .
+sg:dialogQuestion a owl:DatatypeProperty ; rdfs:label "вопрос пользователю"@ru ; rdfs:domain sg:Scene ; rdfs:range xsd:string .
+sg:dialogSlot a owl:ObjectProperty ; rdfs:label "слот из диалога"@ru ; rdfs:domain sg:Scene .
+sg:dialogTarget a owl:ObjectProperty ; rdfs:label "фрейм вопроса"@ru ; rdfs:domain sg:Scene .
+sg:atypicalScene a owl:DatatypeProperty ; rdfs:label "нетипичная сцена"@ru ; rdfs:domain sg:Scene ; rdfs:range xsd:boolean .
+sg:runScenario a owl:ObjectProperty ; rdfs:label "исполняемый сценарий"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range sg:Scenario .
+sg:currentScene a owl:ObjectProperty ; rdfs:label "текущая сцена"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range sg:Scene .
+sg:stepCount a owl:DatatypeProperty ; rdfs:label "число шагов"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range xsd:integer .
+sg:runState a owl:DatatypeProperty ; rdfs:label "состояние прогона сценария"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range xsd:string .
+sg:lastRule a owl:ObjectProperty ; rdfs:label "правило последнего перехода"@ru ; rdfs:domain sg:ScenarioRun .
+sg:visitedScene a owl:ObjectProperty ; rdfs:label "пройденная сцена"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range sg:Scene .
+sg:sceneLog a owl:DatatypeProperty ; rdfs:label "журнал шага"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range xsd:string .
+sg:runStartedAt a owl:DatatypeProperty ; rdfs:label "начало прогона"@ru ; rdfs:domain sg:ScenarioRun ; rdfs:range xsd:string .
+
+# =====================================================================
+#  СЦЕНАРИЙ: СКВОЗНОЙ ПРОГОН ЭКСПЕРИМЕНТА
+# =====================================================================
+sg:SC-ExperimentRun a sg:Scenario ;
+    rdfs:label "Сквозной прогон эксперимента"@ru ;
+    sg:frameKind "scenario" ;
+    sg:semanticConcept sg:C_ExperimentLifecycle ;
+    sg:firstScene sg:SCN-1 ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    skos:definition "От клипа операции до версии модели и утверждённого отчёта по эксперименту."@ru .
+
+# --- 1. Приём клипа ---
+sg:SCN-1 a sg:Scene ;
+    rdfs:label "Приём клипа операции"@ru ;
+    sg:sceneNumber 1 ;
+    sg:actionText "Принять клип из Cholec80 и убедиться, что кадров достаточно для прогона."@ru ;
+    sg:preconditionQuery """ASK { sg:CLIP-24-005 sg:clipFrames ?n . FILTER (?n > 0) }""" ;
+    sg:nextScene sg:SCN-2 ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 2. Подготовка кадров ---
+sg:SCN-2 a sg:Scene ;
+    rdfs:label "Подготовка кадров"@ru ;
+    sg:sceneNumber 2 ;
+    sg:actionText "Стадия prepare: отобрать кадры, посчитать отпечаток набора и записать манифест."@ru ;
+    sg:preconditionQuery """ASK { sg:PREP-FULL sg:framesUsed ?n . FILTER (?n >= 8) }""" ;
+    sg:nextScene sg:SCN-3 ;
+    sg:transition [ sg:byRule sg:R02 ; sg:toScene sg:SCN-F1 ] ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 3. Оценка глубины ---
+sg:SCN-3 a sg:Scene ;
+    rdfs:label "Оценка монокулярной глубины"@ru ;
+    sg:sceneNumber 3 ;
+    sg:actionText "Стадия depth: Depth Anything V3 строит карты глубины в окружении surgsplat."@ru ;
+    sg:preconditionQuery """ASK { sg:DEPTH-FULL sg:depthMaps ?m . FILTER (?m > 0) }""" ;
+    sg:nextScene sg:SCN-4 ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 4. Конвертация и контракт ---
+sg:SCN-4 a sg:Scene ;
+    rdfs:label "Конвертация в SCARED-раскладку"@ru ;
+    sg:sceneNumber 4 ;
+    sg:actionText "Стадия convert: раскладка, глубина, поток RAFT и проверка контракта данных."@ru ;
+    sg:preconditionQuery """ASK { sg:CONV-FULL sg:contractReady true }""" ;
+    sg:nextScene sg:SCN-5 ;
+    sg:transition [ sg:byRule sg:R05 ; sg:toScene sg:SCN-F2 ] ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 5. Обучение ---
+sg:SCN-5 a sg:Scene ;
+    rdfs:label "Обучение Free-SurGS"@ru ;
+    sg:sceneNumber 5 ;
+    sg:actionText "Стадия train: единственная стадия с GPU, 30000 итераций в полном профиле."@ru ;
+    sg:preconditionQuery """ASK { sg:TRAIN-FULL sg:stageStatus sg:StatusOk }""" ;
+    sg:nextScene sg:SCN-6 ;
+    sg:transition [ sg:byRule sg:R23 ; sg:toScene sg:SCN-F5 ] ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 6. Оценка метрик ---
+sg:SCN-6 a sg:Scene ;
+    rdfs:label "Оценка метрик"@ru ;
+    sg:sceneNumber 6 ;
+    sg:actionText "Стадия evaluate: разобрать лог обучения в точки PSNR, SSIM и LPIPS, записать metrics.json."@ru ;
+    sg:preconditionQuery """ASK { sg:EVAL-FULL sg:metricsPoints ?n . FILTER (?n > 0) }""" ;
+    sg:nextScene sg:SCN-7 ;
+    sg:transition [ sg:byRule sg:R10 ; sg:toScene sg:SCN-F3 ] ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 7. Регистрация и политика продвижения ---
+sg:SCN-7 a sg:Scene ;
+    rdfs:label "Регистрация версии и политика продвижения"@ru ;
+    sg:sceneNumber 7 ;
+    sg:actionText "Стадия register: создать версию, сравнить с чемпионом и применить min_delta."@ru ;
+    sg:preconditionQuery """ASK { sg:REG-FULL sg:stageStatus sg:StatusOk }""" ;
+    sg:transition [ sg:byRule sg:R14 ; sg:toScene sg:SCN-8 ] ,
+                  [ sg:byRule sg:R15 ; sg:toScene sg:SCN-F4 ] ,
+                  [ sg:byRule sg:R16 ; sg:toScene sg:SCN-F4 ] ;
+    sg:fallbackScene sg:SCN-F4 ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 8. Сверка с руководителем ---
+sg:SCN-8 a sg:Scene ;
+    rdfs:label "Сверка результатов с руководителем"@ru ;
+    sg:sceneNumber 8 ;
+    sg:actionText "Показать метрики и основание продвижения, получить утверждение выводов."@ru ;
+    sg:preconditionQuery """ASK { sg:MODEL-v2 sg:promoted true }""" ;
+    sg:dialogQuestion "Утверждает ли научный руководитель выводы эксперимента по версии v2?"@ru ;
+    sg:dialogSlot sg:supervisorApproved ;
+    sg:dialogTarget sg:MODEL-v2 ;
+    sg:nextScene sg:SCN-9 ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# --- 9. Завершение и отчёт ---
+sg:SCN-9 a sg:Scene ;
+    rdfs:label "Завершение прогона и отчёт"@ru ;
+    sg:sceneNumber 9 ;
+    sg:actionText "Зафиксировать статус прогона, класс кэша и передать отчёт в записку."@ru ;
+    sg:preconditionQuery """ASK { sg:RUN-FULL-01 sg:runStatus sg:RunReadyForReport }""" ;
+    sg:nextScene sg:SCN-END ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-END a sg:Scene ;
+    rdfs:label "Прогон завершён"@ru ;
+    sg:sceneNumber 10 ;
+    sg:actionText "Сохранить отчёт и метрики прогона в расчётно-пояснительной записке."@ru ;
+    sg:resultText "Эксперимент завершён, версия и основание решения зафиксированы."@ru ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+# =====================================================================
+#  НЕТИПИЧНЫЕ СЦЕНЫ
+# =====================================================================
+sg:SCN-F1 a sg:Scene ;
+    rdfs:label "Недостаточно кадров"@ru ;
+    sg:sceneNumber 11 ;
+    sg:atypicalScene true ;
+    sg:actionText "Остановить прогон, объяснить причину отказа и запросить другой клип."@ru ;
+    sg:preconditionQuery """ASK { sg:PREP-FULL sg:stageStatus sg:StatusFailed }""" ;
+    sg:resultText "Прогон остановлен на стадии prepare."@ru ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-F2 a sg:Scene ;
+    rdfs:label "Контракт данных нарушен"@ru ;
+    sg:sceneNumber 12 ;
+    sg:atypicalScene true ;
+    sg:actionText "Показать расхождение числа потоков и кадров, перезапустить конвертацию."@ru ;
+    sg:preconditionQuery """ASK { sg:CONV-FULL sg:contractReady false }""" ;
+    sg:resultText "Обучение не запускается, пока контракт SCARED не выполнен."@ru ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-F3 a sg:Scene ;
+    rdfs:label "В логе нет точек оценки"@ru ;
+    sg:sceneNumber 13 ;
+    sg:atypicalScene true ;
+    sg:actionText "Показать хвост лога обучения и предложить повторить оценку после перезапуска."@ru ;
+    sg:preconditionQuery """ASK { sg:EVAL-FULL sg:stageStatus sg:StatusFailed }""" ;
+    sg:resultText "Метрики не извлечены, версия не регистрируется."@ru ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-F4 a sg:Scene ;
+    rdfs:label "Кандидат не стал чемпионом"@ru ;
+    sg:sceneNumber 14 ;
+    sg:atypicalScene true ;
+    sg:actionText "Зафиксировать основание отказа и оставить прежний алиас champion."@ru ;
+    sg:preconditionQuery """ASK { sg:MODEL-v3 sg:promotionDecision sg:DecisionKeep }""" ;
+    sg:resultText "Чемпион не изменился, кандидат сохранён как версия."@ru ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-F5 a sg:Scene ;
+    rdfs:label "Таймаут обучения"@ru ;
+    sg:sceneNumber 15 ;
+    sg:atypicalScene true ;
+    sg:actionText "Остановить обучение по таймауту, сохранить чекпоинты и увеличить timeout_s."@ru ;
+    sg:preconditionQuery """ASK { sg:TRAIN-FULL sg:stageStatus sg:StatusFailed }""" ;
+    sg:resultText "Обучение прервано, метрики не считаются."@ru ;
+    sg:created "2026-10-12" ;
+    sg:lastModifiedBy "Недорезов П.И." .
