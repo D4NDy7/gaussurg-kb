@@ -1,0 +1,1256 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sg: <http://example.org/gaussurg#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+sg:CHAMPION a sg:ChampionAlias ;
+    rdfs:label "Алиас champion"@ru ;
+    sg:aliasPsnr 21.5421 ;
+    sg:aliasVersion 2 ;
+    sg:created "2026-10-09" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:CHKPT-30000 a sg:CheckpointArtifact ;
+    rdfs:label "Чекпоинт 30000 итераций"@ru ;
+    sg:artifactFingerprint "chkpnt30000" ;
+    sg:artifactPath "model/chkpnt30000.pth" ;
+    sg:created "2026-10-09" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:CONFIG-FULL a sg:ConfigArtifact ;
+    rdfs:label "Профиль cholec80-full"@ru ;
+    sg:artifactFingerprint "full:60:30000:6666" ;
+    sg:artifactPath "mlops/configs/full.yaml" ;
+    sg:created "2026-10-08" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:CONFIG-QUICK a sg:ConfigArtifact ;
+    rdfs:label "Профиль cholec80-quick"@ru ;
+    sg:artifactFingerprint "quick:32:5000:6666" ;
+    sg:artifactPath "mlops/configs/quick.yaml" ;
+    sg:created "2026-10-08" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:Cholec80Dataset a owl:Class ;
+    rdfs:label "Датасет Cholec80"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ExtCholec80 ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:ContractBroken a sg:StatusValue ;
+    rdfs:label "контракт нарушен"@ru .
+
+sg:ContractOk a sg:StatusValue ;
+    rdfs:label "контракт выполнен"@ru .
+
+sg:ControlExperimentsModule a owl:Class ;
+    rdfs:label "Модуль экспериментов E1-E5"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ControlExperiments ;
+    rdfs:subClassOf sg:MlopsContour .
+
+sg:ControlModelModule a owl:Class ;
+    rdfs:label "Динамическая модель контура"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ControlModel ;
+    rdfs:subClassOf sg:MlopsContour .
+
+sg:DVC-LOCK a sg:ManifestArtifact ;
+    rdfs:label "dvc.lock шести стадий"@ru ;
+    sg:artifactFingerprint "6-stages" ;
+    sg:artifactPath "mlops/dvc.lock" ;
+    sg:created "2026-10-09" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:DatasetArtifact a owl:Class ;
+    rdfs:label "Датасет Free-SurGS"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_FreeSurgsDataset ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:DecisionPromote a sg:StatusValue ;
+    rdfs:label "продвинуть версию"@ru .
+
+sg:DepthArtifact a owl:Class ;
+    rdfs:label "Карты глубины"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_DepthMaps ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:DvcConnector a owl:Class ;
+    rdfs:label "Связь с DVC"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ExtDvc ;
+    rdfs:subClassOf sg:SystemModule .
+
+sg:EV-6c809bdf a sg:EventLogArtifact ;
+    rdfs:label "Основание решения по правилу R15"@ru ;
+    sg:artifactPath "log_promotion_decision" ;
+    sg:created "2026-12-13" ;
+    sg:lastModifiedBy "демон" .
+
+sg:EV-8bc93397 a sg:EventLogArtifact ;
+    rdfs:label "Событие правила R11"@ru ;
+    sg:artifactPath "log_event" ;
+    sg:created "2026-12-13" ;
+    sg:lastModifiedBy "демон" .
+
+sg:EV-93a07129 a sg:EventLogArtifact ;
+    rdfs:label "Событие правила R08"@ru ;
+    sg:artifactPath "log_event" ;
+    sg:created "2026-12-13" ;
+    sg:lastModifiedBy "демон" .
+
+sg:EndoscopeCamera a owl:Class ;
+    rdfs:label "Эндоскопическая камера"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_EndoscopeCamera ;
+    rdfs:subClassOf sg:PhysicalDevice .
+
+sg:Frame a owl:Class ;
+    rdfs:label "Фрейм"@ru ;
+    skos:definition "Единица представления знаний: прототип, экземпляр, ситуация или сценарий."@ru .
+
+sg:FrameSetArtifact a owl:Class ;
+    rdfs:label "Набор кадров"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_FrameSet ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:GPU-01 a sg:GpuNode ;
+    rdfs:label "GPU CUDA 12.4"@ru ;
+    sg:created "2026-10-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:Laparoscope a owl:Class ;
+    rdfs:label "Лапароскоп"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Laparoscope ;
+    rdfs:subClassOf sg:PhysicalDevice .
+
+sg:METRICS-FULL a sg:MetricsArtifact ;
+    rdfs:label "metrics.json полного профиля"@ru ;
+    sg:artifactPath "metrics/metrics.json" ;
+    sg:created "2026-10-09" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:pointsCount 7 .
+
+sg:MODEL-v1 a sg:ModelVersion ;
+    rdfs:label "Версия v1"@ru ;
+    sg:championBefore 0 ;
+    sg:created "2026-10-08" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:modelLpips 0.3886 ;
+    sg:modelPsnr 19.1819 ;
+    sg:modelSsim 0.7554 ;
+    sg:promoted true ;
+    sg:promotionReason "no champion yet; 'psnr'=19.1819 becomes the reference" ;
+    sg:reportStatus sg:ReportApproved ;
+    sg:supervisorApproved true ;
+    sg:versionNumber 1 .
+
+sg:MODEL-v2 a sg:ModelVersion ;
+    rdfs:label "Версия v2"@ru ;
+    sg:championBefore 1 ;
+    sg:created "2026-10-09" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:modelLpips 0.3246 ;
+    sg:modelPsnr 21.5421 ;
+    sg:modelSsim 0.7813 ;
+    sg:promoted true ;
+    sg:promotionReason "'psnr' +2.3602 reaches the 0.01 threshold (19.1819 -> 21.5421)" ;
+    sg:reportStatus sg:ReportApproved ;
+    sg:semanticConcept sg:C_MODEL_V2 ;
+    sg:supervisorApproved true ;
+    sg:versionNumber 2 .
+
+sg:MODEL-v3 a sg:ModelVersion ;
+    rdfs:label "Версия v3"@ru ;
+    sg:championBefore 2 ;
+    sg:created "2026-10-10" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:modelLpips 0.3246 ;
+    sg:modelPsnr 21.5421 ;
+    sg:modelSsim 0.7813 ;
+    sg:promoted false ;
+    sg:promotionDecision sg:DecisionKeep ;
+    sg:promotionReason "'psnr' delta +0.0000 does not reach the 0.01 threshold (21.5421 -> 21.5421)" ;
+    sg:reportStatus sg:ReportPending ;
+    sg:semanticConcept sg:C_MODEL_V3 ;
+    sg:supervisorApproved false ;
+    sg:versionNumber 3 .
+
+sg:MlflowConnector a owl:Class ;
+    rdfs:label "Связь с MLflow"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ExtMlflow ;
+    rdfs:subClassOf sg:SystemModule .
+
+sg:PrefectConnector a owl:Class ;
+    rdfs:label "Связь с Prefect"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ExtPrefect ;
+    rdfs:subClassOf sg:SystemModule .
+
+sg:PromotionPending a sg:StatusValue ;
+    rdfs:label "решение не принято"@ru .
+
+sg:REG-FULL a sg:RegisterStage ;
+    rdfs:label "register полного профиля"@ru ;
+    sg:championMetric "psnr" ;
+    sg:created "2026-10-09" ;
+    sg:higherIsBetter true ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:minDelta 0.01 ;
+    sg:modelName "surgsplat-freesurgs" ;
+    sg:previousStage sg:EVAL-FULL ;
+    sg:stageDurationS 2.4 ;
+    sg:stageEnv "mlops" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:REG-QUICK a sg:RegisterStage ;
+    rdfs:label "register быстрого профиля"@ru ;
+    sg:championMetric "psnr" ;
+    sg:created "2026-10-08" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:minDelta 0.01 ;
+    sg:modelName "surgsplat-freesurgs" ;
+    sg:previousStage sg:EVAL-QUICK ;
+    sg:stageDurationS 1.9 ;
+    sg:stageEnv "mlops" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:REPORT-CONTROL a sg:ControlReportArtifact ;
+    rdfs:label "Отчёт по переходным процессам"@ru ;
+    sg:artifactPath "mlops/reports/control/control_report.md" ;
+    sg:created "2026-10-11" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:RUN-FULL-01 a sg:RunInstance ;
+    rdfs:label "Прогон полного профиля"@ru ;
+    sg:cacheClass sg:CacheHot ;
+    sg:created "2026-10-09" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:runCacheShare 0.8 ;
+    sg:runStatus sg:RunReadyForReport ;
+    sg:semanticConcept sg:C_RUN_FULL .
+
+sg:RUN-QUICK-01 a sg:RunInstance ;
+    rdfs:label "Прогон быстрого профиля"@ru ;
+    sg:cacheClass sg:CacheCold ;
+    sg:created "2026-10-08" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:runCacheShare 0.0 ;
+    sg:runStatus sg:RunReadyForReport .
+
+sg:RegistryModule a owl:Class ;
+    rdfs:label "Модуль реестра"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Registry ;
+    rdfs:subClassOf sg:MlopsContour .
+
+sg:RunBlocked a sg:StatusValue ;
+    rdfs:label "прогон заблокирован"@ru .
+
+sg:RunContextModule a owl:Class ;
+    rdfs:label "Контекст прогона"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_RunContext ;
+    rdfs:subClassOf sg:MlopsContour .
+
+sg:SIT-CacheLost a sg:Situation ;
+    rdfs:label "Потеря кэша DVC"@ru ;
+    sg:atypical false ;
+    skos:definition "Запись в каталог выхода чужой стадии инвалидировала кэш, и обучение пошло заново."@ru .
+
+sg:SIT-InsufficientFrames a sg:Situation ;
+    rdfs:label "Недостаточно кадров"@ru ;
+    sg:atypical true ;
+    skos:definition "В клипе меньше восьми кадров, стадия prepare обязана остановить прогон."@ru .
+
+sg:SIT-NoEvalPoints a sg:Situation ;
+    rdfs:label "В логе нет точек оценки"@ru ;
+    sg:atypical true ;
+    skos:definition "Тренер не вывел ни одной строки psnr/ssim/lpips, метрики извлечь нечего."@ru .
+
+sg:SIT-PromotionRejected a sg:Situation ;
+    rdfs:label "Кандидат не стал чемпионом"@ru ;
+    sg:atypical true ;
+    skos:definition "Прирост метрики меньше min_delta, чемпион остаётся прежним."@ru .
+
+sg:SIT-ReadyToTrain a sg:Situation ;
+    rdfs:label "Данные готовы к обучению"@ru ;
+    sg:atypical false ;
+    skos:definition "Контракт SCARED выполнен, потоков ровно на один меньше числа кадров."@ru .
+
+sg:StageRunnerModule a owl:Class ;
+    rdfs:label "Модуль стадий"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_StageRunner ;
+    rdfs:subClassOf sg:MlopsContour .
+
+sg:StatusFailed a sg:StatusValue ;
+    rdfs:label "провалена"@ru .
+
+sg:StatusReady a sg:StatusValue ;
+    rdfs:label "готова"@ru .
+
+sg:StatusSkipped a sg:StatusValue ;
+    rdfs:label "взята из кэша"@ru .
+
+sg:SurgSplatSystem a owl:Class ;
+    rdfs:label "Система SurgSplat"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_SurgSplatSystem ;
+    rdfs:subClassOf sg:SystemModule .
+
+sg:SurgeonExpertRole a owl:Class ;
+    rdfs:label "Хирург-эксперт"@ru ;
+    sg:frameKind "role" ;
+    sg:semanticConcept sg:C_SurgeonExpert ;
+    rdfs:subClassOf sg:ParticipantRole .
+
+sg:TOWER-03 a sg:SurgicalTower ;
+    rdfs:label "Стойка операционной № 3"@ru ;
+    sg:created "2026-10-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:TrackerModule a owl:Class ;
+    rdfs:label "Модуль трекинга"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Tracker ;
+    rdfs:subClassOf sg:MlopsContour .
+
+sg:TrainLogArtifact a owl:Class ;
+    rdfs:label "Лог обучения"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_TrainLog ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:U-INV-01 a sg:InvestigatorRole ;
+    rdfs:label "Исследователь Недорезов П.И."@ru ;
+    sg:created "2026-10-05" ;
+    sg:fullName "Недорезов П.И." ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:team "ИУ12-31М" .
+
+sg:U-ML-01 a sg:MLEngineerRole ;
+    rdfs:label "ML-инженер"@ru ;
+    sg:created "2026-10-05" ;
+    sg:fullName "Петров А.С." ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:team "Кафедра ИУ12" .
+
+sg:U-OPS-01 a sg:DevOpsRole ;
+    rdfs:label "DevOps-инженер"@ru ;
+    sg:created "2026-10-05" ;
+    sg:fullName "Сидоров Д.А." ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:team "Кафедра ИУ12" .
+
+sg:U-SUP-01 a sg:SupervisorRole ;
+    rdfs:label "Научный руководитель"@ru ;
+    sg:approvalAuthority true ;
+    sg:created "2026-10-05" ;
+    sg:fullName "Иванов В.В." ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:team "Кафедра ИУ12" .
+
+sg:WORKSTATION-01 a sg:Workstation ;
+    rdfs:label "Рабочая станция исследователя"@ru ;
+    sg:created "2026-10-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:aliasPsnr a owl:DatatypeProperty ;
+    rdfs:label "PSNR чемпиона"@ru ;
+    sg:inheritance "U" ;
+    sg:unit "дБ" ;
+    rdfs:domain sg:ChampionAlias ;
+    rdfs:range xsd:decimal .
+
+sg:aliasVersion a owl:DatatypeProperty ;
+    rdfs:label "Версия под алиасом"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ChampionAlias ;
+    rdfs:range xsd:integer .
+
+sg:approvalAuthority a owl:DatatypeProperty ;
+    rdfs:label "Право утверждения"@ru ;
+    sg:defaultValue true ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:SupervisorRole ;
+    rdfs:range xsd:boolean .
+
+sg:artifactFingerprint a owl:DatatypeProperty ;
+    rdfs:label "Отпечаток артефакта"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range xsd:string .
+
+sg:artifactPath a owl:DatatypeProperty ;
+    rdfs:label "Путь артефакта"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range xsd:string .
+
+sg:attachedProcedure a owl:AnnotationProperty ;
+    rdfs:label "присоединённая процедура"@ru ;
+    skos:definition "Имя функции Python, которая вызывается по ссылке из графа знаний."@ru .
+
+sg:atypical a owl:DatatypeProperty ;
+    rdfs:label "нетипичная ситуация"@ru ;
+    rdfs:range xsd:boolean .
+
+sg:cacheClass a owl:ObjectProperty ;
+    rdfs:label "Класс кэширования"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range sg:StatusValue .
+
+sg:cacheHitEstimate a owl:DatatypeProperty ;
+    rdfs:label "Оценка выигрыша кэша"@ru ;
+    sg:ifNeeded "estimate_cache_effect" ;
+    sg:inheritance "U" ;
+    sg:slotNote "IF-NEEDED считает экономию по динамической модели контура"@ru ;
+    sg:unit "с" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range xsd:decimal .
+
+sg:championBefore a owl:DatatypeProperty ;
+    rdfs:label "Чемпион до решения"@ru ;
+    sg:inheritance "U" ;
+    sg:slotNote "0 означает, что чемпиона ещё не было"@ru ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:integer .
+
+sg:championMetric a owl:DatatypeProperty ;
+    rdfs:label "Метрика продвижения"@ru ;
+    sg:defaultValue "psnr" ;
+    sg:inheritance "R" ;
+    rdfs:domain sg:RegisterStage ;
+    rdfs:range xsd:string .
+
+sg:checkpointCount a owl:DatatypeProperty ;
+    rdfs:label "Чекпоинтов сохранено"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:TrainStage ;
+    rdfs:range xsd:integer .
+
+sg:clipFrames a owl:DatatypeProperty ;
+    rdfs:label "Кадров в клипе"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ClipArtifact ;
+    rdfs:range xsd:integer .
+
+sg:clipLicense a owl:DatatypeProperty ;
+    rdfs:label "Лицензия клипа"@ru ;
+    sg:defaultValue "CC BY-NC-SA 4.0" ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:ClipArtifact ;
+    rdfs:range xsd:string .
+
+sg:clipResolution a owl:DatatypeProperty ;
+    rdfs:label "Разрешение клипа"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ClipArtifact ;
+    rdfs:range xsd:string .
+
+sg:consumesArtifact a owl:ObjectProperty ;
+    rdfs:label "Потребляет артефакт"@ru ;
+    sg:inheritance "U" ;
+    sg:onRemoved "check_dangling_references" ;
+    sg:slotNote "IF-REMOVED ищет стадии, которые остались без входа"@ru ;
+    rdfs:domain sg:Stage ;
+    rdfs:range sg:Artifact .
+
+sg:contractReady a owl:DatatypeProperty ;
+    rdfs:label "Контракт данных выполнен"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ConvertStage ;
+    rdfs:range xsd:boolean .
+
+sg:created a owl:DatatypeProperty ;
+    rdfs:label "дата создания"@ru ;
+    rdfs:range xsd:string .
+
+sg:dataId a owl:DatatypeProperty ;
+    rdfs:label "Номер данных"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ConvertStage ;
+    rdfs:range xsd:string .
+
+sg:defaultValue a owl:DatatypeProperty ;
+    rdfs:label "значение по умолчанию"@ru .
+
+sg:depthMaps a owl:DatatypeProperty ;
+    rdfs:label "Карт глубины"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:DepthStage ;
+    rdfs:range xsd:integer .
+
+sg:depthModel a owl:DatatypeProperty ;
+    rdfs:label "Модель глубины"@ru ;
+    sg:defaultValue "depth-anything/DA3-SMALL" ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:DepthStage ;
+    rdfs:range xsd:string .
+
+sg:evalGridEnough a owl:DatatypeProperty ;
+    rdfs:label "Точек оценки достаточно"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:TrainStage ;
+    rdfs:range xsd:boolean .
+
+sg:evalInterval a owl:DatatypeProperty ;
+    rdfs:label "Интервал оценки"@ru ;
+    sg:defaultValue 5000 ;
+    sg:inheritance "R" ;
+    sg:unit "итер" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:integer .
+
+sg:expectedRecoveryS a owl:DatatypeProperty ;
+    rdfs:label "Ожидаемое время восстановления"@ru ;
+    sg:ifNeeded "estimate_recovery_time" ;
+    sg:inheritance "U" ;
+    sg:slotNote "IF-NEEDED интерполирует таблицу E3 по доле кэша"@ru ;
+    sg:unit "с" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range xsd:decimal .
+
+sg:finalLpips a owl:DatatypeProperty ;
+    rdfs:label "Финальный LPIPS"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:decimal .
+
+sg:finalPsnr a owl:DatatypeProperty ;
+    rdfs:label "Финальный PSNR"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "run_inference" ;
+    sg:unit "дБ" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:decimal .
+
+sg:finalSsim a owl:DatatypeProperty ;
+    rdfs:label "Финальный SSIM"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:decimal .
+
+sg:flowBackend a owl:DatatypeProperty ;
+    rdfs:label "Вычислитель потока"@ru ;
+    sg:defaultValue "raft" ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:ConvertStage ;
+    rdfs:range xsd:string .
+
+sg:flowFiles a owl:DatatypeProperty ;
+    rdfs:label "Файлов потока"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "check_data_contract" ;
+    sg:slotNote "IF-ADDED сверяет число потоков с контрактом «кадров минус один»"@ru ;
+    rdfs:domain sg:ConvertStage ;
+    rdfs:range xsd:integer .
+
+sg:frameKind a owl:DatatypeProperty ;
+    rdfs:label "вид фрейма"@ru ;
+    rdfs:range xsd:string .
+
+sg:framesFingerprint a owl:DatatypeProperty ;
+    rdfs:label "Отпечаток набора кадров"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:PrepareStage ;
+    rdfs:range xsd:string .
+
+sg:framesTotal a owl:DatatypeProperty ;
+    rdfs:label "Всего кадров в клипе"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:PrepareStage ;
+    rdfs:range xsd:integer .
+
+sg:framesUsed a owl:DatatypeProperty ;
+    rdfs:label "Кадров в прогоне"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "recompute_fingerprint" ;
+    sg:slotNote "IF-ADDED пересчитывает отпечаток набора кадров"@ru ;
+    rdfs:domain sg:PrepareStage ;
+    rdfs:range xsd:integer .
+
+sg:fullName a owl:DatatypeProperty ;
+    rdfs:label "ФИО"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ParticipantRole ;
+    rdfs:range xsd:string .
+
+sg:gridWarning a owl:DatatypeProperty ;
+    rdfs:label "Предупреждение сетки оценки"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:boolean .
+
+sg:higherIsBetter a owl:DatatypeProperty ;
+    rdfs:label "Больше значит лучше"@ru ;
+    sg:defaultValue true ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:RegisterStage ;
+    rdfs:range xsd:boolean .
+
+sg:ifNeeded a owl:AnnotationProperty ;
+    rdfs:label "демон IF-NEEDED"@ru .
+
+sg:inheritance a owl:DatatypeProperty ;
+    rdfs:label "указатель наследования слота"@ru ;
+    rdfs:range xsd:string ;
+    skos:definition "U - значение уникально и не наследуется; S - наследуется тем же значением; R - наследуется диапазон, значение проверяется; O - наследуется значение по умолчанию с правом переопределения."@ru .
+
+sg:inputDir a owl:DatatypeProperty ;
+    rdfs:label "Каталог входа"@ru ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:DataStage ;
+    rdfs:range xsd:string .
+
+sg:iterations a owl:DatatypeProperty ;
+    rdfs:label "Итераций обучения"@ru ;
+    sg:defaultValue 30000 ;
+    sg:inheritance "R" ;
+    sg:slotNote "указатель R: наследуется диапазон 1000-100000"@ru ;
+    rdfs:domain sg:TrainStage ;
+    rdfs:range xsd:integer .
+
+sg:lastModifiedAt a owl:DatatypeProperty ;
+    rdfs:label "время последнего изменения"@ru ;
+    rdfs:range xsd:string .
+
+sg:lastModifiedBy a owl:DatatypeProperty ;
+    rdfs:label "автор последнего изменения"@ru ;
+    rdfs:range xsd:string .
+
+sg:manifestPath a owl:DatatypeProperty ;
+    rdfs:label "Путь манифеста"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range xsd:string .
+
+sg:maxFrames a owl:DatatypeProperty ;
+    rdfs:label "Предел кадров"@ru ;
+    sg:defaultValue 0 ;
+    sg:inheritance "O" ;
+    sg:slotNote "0 означает «взять все кадры клипа»"@ru ;
+    rdfs:domain sg:PrepareStage ;
+    rdfs:range xsd:integer .
+
+sg:metricsPoints a owl:DatatypeProperty ;
+    rdfs:label "Точек метрик"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:integer .
+
+sg:metricsReady a owl:DatatypeProperty ;
+    rdfs:label "Метрики пригодны"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:boolean .
+
+sg:minDelta a owl:DatatypeProperty ;
+    rdfs:label "Порог min_delta"@ru ;
+    sg:defaultValue 0.01 ;
+    sg:inheritance "R" ;
+    sg:slotNote "указатель R: наследуется диапазон 0-1, значение проверяется формой SHACL"@ru ;
+    rdfs:domain sg:RegisterStage ;
+    rdfs:range xsd:decimal .
+
+sg:modelCardReason a owl:DatatypeProperty ;
+    rdfs:label "Основание в карточке модели"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelCardArtifact ;
+    rdfs:range xsd:string .
+
+sg:modelLpips a owl:DatatypeProperty ;
+    rdfs:label "LPIPS версии"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:decimal .
+
+sg:modelName a owl:DatatypeProperty ;
+    rdfs:label "Имя модели в реестре"@ru ;
+    sg:defaultValue "surgsplat-freesurgs" ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:RegisterStage ;
+    rdfs:range xsd:string .
+
+sg:modelPsnr a owl:DatatypeProperty ;
+    rdfs:label "PSNR версии"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "run_inference" ;
+    sg:unit "дБ" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:decimal .
+
+sg:modelSsim a owl:DatatypeProperty ;
+    rdfs:label "SSIM версии"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:decimal .
+
+sg:onAdded a owl:AnnotationProperty ;
+    rdfs:label "демон IF-ADDED"@ru .
+
+sg:onRemoved a owl:AnnotationProperty ;
+    rdfs:label "демон IF-REMOVED"@ru .
+
+sg:pointsCount a owl:DatatypeProperty ;
+    rdfs:label "Точек метрик в файле"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:MetricsArtifact ;
+    rdfs:range xsd:integer .
+
+sg:previousStage a owl:ObjectProperty ;
+    rdfs:label "Предыдущая стадия"@ru ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range sg:Stage .
+
+sg:producesArtifact a owl:ObjectProperty ;
+    rdfs:label "Производит артефакт"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range sg:Artifact .
+
+sg:promoted a owl:DatatypeProperty ;
+    rdfs:label "Версия продвинута"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "apply_champion_alias" ;
+    sg:slotNote "IF-ADDED назначает алиас champion на продвинутую версию"@ru ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:boolean .
+
+sg:promotionDecision a owl:ObjectProperty ;
+    rdfs:label "Решение о продвижении"@ru ;
+    sg:inheritance "U" ;
+    sg:slotNote "выводится правилами политики продвижения; при равенстве метрик побеждает запрет"@ru ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range sg:StatusValue .
+
+sg:promotionReason a owl:DatatypeProperty ;
+    rdfs:label "Основание решения"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:string .
+
+sg:reportStatus a owl:ObjectProperty ;
+    rdfs:label "Статус отчёта"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range sg:StatusValue .
+
+sg:requiresGpu a owl:DatatypeProperty ;
+    rdfs:label "Требует GPU"@ru ;
+    sg:defaultValue false ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range xsd:boolean .
+
+sg:runCacheShare a owl:DatatypeProperty ;
+    rdfs:label "Доля кэшированных стадий прогона"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range xsd:decimal .
+
+sg:runStatus a owl:ObjectProperty ;
+    rdfs:label "Статус прогона"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Artifact ;
+    rdfs:range sg:StatusValue .
+
+sg:sceneId a owl:DatatypeProperty ;
+    rdfs:label "Номер сцены"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ConvertStage ;
+    rdfs:range xsd:string .
+
+sg:seed a owl:DatatypeProperty ;
+    rdfs:label "Зерно генератора"@ru ;
+    sg:defaultValue 6666 ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:TrainStage ;
+    rdfs:range xsd:integer .
+
+sg:shDegree a owl:DatatypeProperty ;
+    rdfs:label "Степень гармоник sh_degree"@ru ;
+    sg:defaultValue 3 ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:TrainStage ;
+    rdfs:range xsd:integer .
+
+sg:slotNote a owl:AnnotationProperty ;
+    rdfs:label "пояснение к слоту"@ru .
+
+sg:stageCacheable a owl:DatatypeProperty ;
+    rdfs:label "Кэшируемая стадия"@ru ;
+    sg:defaultValue true ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range xsd:boolean .
+
+sg:stageDurationS a owl:DatatypeProperty ;
+    rdfs:label "Длительность стадии"@ru ;
+    sg:inheritance "U" ;
+    sg:unit "с" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range xsd:decimal .
+
+sg:stageEnv a owl:DatatypeProperty ;
+    rdfs:label "Окружение стадии"@ru ;
+    sg:defaultValue "mlops" ;
+    sg:inheritance "S" ;
+    sg:slotNote "mlops, surgsplat или freesurgs: стадия запускается в своём интерпретаторе"@ru ;
+    rdfs:domain sg:Stage ;
+    rdfs:range xsd:string .
+
+sg:stageStatus a owl:ObjectProperty ;
+    rdfs:label "Статус стадии"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range sg:StatusValue .
+
+sg:stageTimeoutS a owl:DatatypeProperty ;
+    rdfs:label "Таймаут стадии"@ru ;
+    sg:defaultValue 3600 ;
+    sg:inheritance "R" ;
+    sg:unit "с" ;
+    rdfs:domain sg:Stage ;
+    rdfs:range xsd:integer .
+
+sg:supervisorApproved a owl:DatatypeProperty ;
+    rdfs:label "Утверждено руководителем"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:boolean .
+
+sg:team a owl:DatatypeProperty ;
+    rdfs:label "Подразделение"@ru ;
+    sg:defaultValue "ИУ12-31М" ;
+    sg:inheritance "S" ;
+    rdfs:domain sg:ParticipantRole ;
+    rdfs:range xsd:string .
+
+sg:trainDurationS a owl:DatatypeProperty ;
+    rdfs:label "Время обучения"@ru ;
+    sg:inheritance "U" ;
+    sg:unit "с" ;
+    rdfs:domain sg:TrainStage ;
+    rdfs:range xsd:decimal .
+
+sg:unit a owl:AnnotationProperty ;
+    rdfs:label "единица измерения"@ru .
+
+sg:versionNumber a owl:DatatypeProperty ;
+    rdfs:label "Номер версии"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:ModelVersion ;
+    rdfs:range xsd:integer .
+
+sg:CONV-FULL a sg:ConvertStage ;
+    rdfs:label "convert полного профиля"@ru ;
+    sg:contractReady true ;
+    sg:created "2026-10-09" ;
+    sg:dataId "5" ;
+    sg:flowBackend "raft" ;
+    sg:flowFiles 59 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:previousStage sg:DEPTH-FULL ;
+    sg:sceneId "24" ;
+    sg:stageDurationS 58.4 ;
+    sg:stageEnv "freesurgs" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:CONV-QUICK a sg:ConvertStage ;
+    rdfs:label "convert быстрого профиля"@ru ;
+    sg:contractReady true ;
+    sg:created "2026-10-08" ;
+    sg:dataId "5" ;
+    sg:flowBackend "raft" ;
+    sg:flowFiles 31 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:previousStage sg:DEPTH-QUICK ;
+    sg:sceneId "24" ;
+    sg:stageDurationS 30.3 ;
+    sg:stageEnv "freesurgs" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:CacheCold a sg:StatusValue ;
+    rdfs:label "кэш холодный"@ru .
+
+sg:CacheHot a sg:StatusValue ;
+    rdfs:label "кэш горячий"@ru .
+
+sg:CheckpointArtifact a owl:Class ;
+    rdfs:label "Чекпоинт модели"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Checkpoint ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:ComputeStage a owl:Class ;
+    rdfs:label "Вычислительная стадия"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    rdfs:subClassOf sg:Stage .
+
+sg:ControlReportArtifact a owl:Class ;
+    rdfs:label "Отчёт по переходным процессам"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ControlReport ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:DEPTH-FULL a sg:DepthStage ;
+    rdfs:label "depth полного профиля"@ru ;
+    sg:created "2026-10-09" ;
+    sg:depthMaps 60 ;
+    sg:depthModel "depth-anything/DA3-SMALL" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:previousStage sg:PREP-FULL ;
+    sg:stageDurationS 28.7 ;
+    sg:stageEnv "surgsplat" ;
+    sg:stageStatus sg:StatusOk ;
+    sg:stageTimeoutS 3600 .
+
+sg:DEPTH-QUICK a sg:DepthStage ;
+    rdfs:label "depth быстрого профиля"@ru ;
+    sg:created "2026-10-08" ;
+    sg:depthMaps 32 ;
+    sg:depthModel "depth-anything/DA3-SMALL" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:previousStage sg:PREP-QUICK ;
+    sg:stageDurationS 15.2 ;
+    sg:stageEnv "surgsplat" ;
+    sg:stageStatus sg:StatusOk ;
+    sg:stageTimeoutS 3600 .
+
+sg:DecisionKeep a sg:StatusValue ;
+    rdfs:label "оставить кандидатом"@ru .
+
+sg:DevOpsRole a owl:Class ;
+    rdfs:label "DevOps-инженер"@ru ;
+    sg:frameKind "role" ;
+    sg:semanticConcept sg:C_DevOpsEngineer ;
+    rdfs:subClassOf sg:ParticipantRole .
+
+sg:EVAL-FULL a sg:EvaluateStage ;
+    rdfs:label "evaluate полного профиля"@ru ;
+    sg:created "2026-10-09" ;
+    sg:evalInterval 5000 ;
+    sg:finalLpips 0.3246 ;
+    sg:finalPsnr 21.5421 ;
+    sg:finalSsim 0.7813 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:metricsPoints 7 ;
+    sg:metricsReady true ;
+    sg:previousStage sg:TRAIN-FULL ;
+    sg:stageDurationS 2.2 ;
+    sg:stageEnv "mlops" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:EVAL-QUICK a sg:EvaluateStage ;
+    rdfs:label "evaluate быстрого профиля"@ru ;
+    sg:created "2026-10-08" ;
+    sg:evalInterval 5000 ;
+    sg:finalLpips 0.3886 ;
+    sg:finalPsnr 19.1819 ;
+    sg:finalSsim 0.7554 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:metricsPoints 2 ;
+    sg:metricsReady true ;
+    sg:previousStage sg:TRAIN-QUICK ;
+    sg:stageDurationS 1.8 ;
+    sg:stageEnv "mlops" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:GpuNode a owl:Class ;
+    rdfs:label "GPU-ускоритель"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Gpu ;
+    rdfs:subClassOf sg:PhysicalDevice .
+
+sg:InvestigatorRole a owl:Class ;
+    rdfs:label "Исследователь"@ru ;
+    sg:frameKind "role" ;
+    sg:semanticConcept sg:C_Investigator ;
+    rdfs:subClassOf sg:ParticipantRole .
+
+sg:MLEngineerRole a owl:Class ;
+    rdfs:label "ML-инженер"@ru ;
+    sg:frameKind "role" ;
+    sg:semanticConcept sg:C_MLEngineer ;
+    rdfs:subClassOf sg:ParticipantRole .
+
+sg:ManifestArtifact a owl:Class ;
+    rdfs:label "Манифест стадии"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_StageManifest ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:ModelCardArtifact a owl:Class ;
+    rdfs:label "Карточка модели"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ModelCard ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:PREP-FULL a sg:PrepareStage ;
+    rdfs:label "prepare полного профиля"@ru ;
+    sg:consumesArtifact sg:CLIP-24-005 ;
+    sg:created "2026-10-08" ;
+    sg:framesFingerprint "7c41ab9d02f5e118" ;
+    sg:framesTotal 60 ;
+    sg:framesUsed 60 ;
+    sg:inputDir "data/raw/cholec80/video24_clip005/images" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:maxFrames 0 ;
+    sg:stageDurationS 2.4 ;
+    sg:stageEnv "mlops" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:PREP-QUICK a sg:PrepareStage ;
+    rdfs:label "prepare быстрого профиля"@ru ;
+    sg:consumesArtifact sg:CLIP-24-005 ;
+    sg:created "2026-10-08" ;
+    sg:framesFingerprint "9500e0c307351c28" ;
+    sg:framesTotal 60 ;
+    sg:framesUsed 32 ;
+    sg:inputDir "data/raw/cholec80/video24_clip005/images" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:maxFrames 32 ;
+    sg:stageDurationS 2.1 ;
+    sg:stageEnv "mlops" ;
+    sg:stageStatus sg:StatusOk .
+
+sg:ReportPending a sg:StatusValue ;
+    rdfs:label "отчёт ждёт утверждения"@ru .
+
+sg:SurgicalTower a owl:Class ;
+    rdfs:label "Лапароскопическая стойка"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_SurgicalTower ;
+    rdfs:subClassOf sg:PhysicalDevice .
+
+sg:TRAIN-FULL a sg:TrainStage ;
+    rdfs:label "train полного профиля"@ru ;
+    sg:checkpointCount 2 ;
+    sg:created "2026-10-09" ;
+    sg:evalGridEnough true ;
+    sg:iterations 30000 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:previousStage sg:CONV-FULL ;
+    sg:requiresGpu true ;
+    sg:seed 6666 ;
+    sg:shDegree 3 ;
+    sg:stageEnv "freesurgs" ;
+    sg:stageStatus sg:StatusOk ;
+    sg:stageTimeoutS 21600 ;
+    sg:trainDurationS 4558.3 .
+
+sg:TRAIN-QUICK a sg:TrainStage ;
+    rdfs:label "train быстрого профиля"@ru ;
+    sg:checkpointCount 2 ;
+    sg:created "2026-10-08" ;
+    sg:evalGridEnough true ;
+    sg:iterations 5000 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:previousStage sg:CONV-QUICK ;
+    sg:requiresGpu true ;
+    sg:seed 6666 ;
+    sg:shDegree 3 ;
+    sg:stageEnv "freesurgs" ;
+    sg:stageStatus sg:StatusOk ;
+    sg:stageTimeoutS 3600 ;
+    sg:trainDurationS 694.9 .
+
+sg:Workstation a owl:Class ;
+    rdfs:label "Рабочая станция"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Workstation ;
+    rdfs:subClassOf sg:PhysicalDevice .
+
+sg:CLIP-24-005 a sg:ClipArtifact ;
+    rdfs:label "Клип video24_clip005"@ru ;
+    sg:artifactPath "data/raw/cholec80/video24_clip005/images" ;
+    sg:clipFrames 60 ;
+    sg:clipLicense "CC BY-NC-SA 4.0" ;
+    sg:clipResolution "854x480" ;
+    sg:created "2026-10-08" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_VIDEO24_CLIP005 .
+
+sg:ConfigArtifact a owl:Class ;
+    rdfs:label "Конфигурация эксперимента"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ExperimentConfig ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:MetaStage a owl:Class ;
+    rdfs:label "Учётная стадия"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    rdfs:subClassOf sg:Stage .
+
+sg:MetricsArtifact a owl:Class ;
+    rdfs:label "Метрики прогона"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_MetricsJson ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:ReportApproved a sg:StatusValue ;
+    rdfs:label "отчёт утверждён"@ru .
+
+sg:RunInstance a owl:Class ;
+    rdfs:label "Прогон эксперимента"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_RunEvent ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:RunReadyForReport a sg:StatusValue ;
+    rdfs:label "прогон готов к отчёту"@ru .
+
+sg:SupervisorRole a owl:Class ;
+    rdfs:label "Научный руководитель"@ru ;
+    sg:frameKind "role" ;
+    sg:semanticConcept sg:C_Supervisor ;
+    rdfs:subClassOf sg:ParticipantRole .
+
+sg:ChampionAlias a owl:Class ;
+    rdfs:label "Алиас champion"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ChampionAlias ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:EventLogArtifact a owl:Class ;
+    rdfs:label "Запись журнала событий"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Document ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:ClipArtifact a owl:Class ;
+    rdfs:label "Клип операции"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Clip ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:DataStage a owl:Class ;
+    rdfs:label "Стадия подготовки данных"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    rdfs:subClassOf sg:Stage .
+
+sg:DepthStage a owl:Class ;
+    rdfs:label "Оценка монокулярной глубины"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_DepthStage ;
+    rdfs:subClassOf sg:DataStage .
+
+sg:PhysicalDevice a owl:Class ;
+    rdfs:label "Физическое устройство"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Equipment .
+
+sg:Situation a owl:Class ;
+    rdfs:label "Ситуация"@ru ;
+    sg:frameKind "situation" ;
+    sg:semanticConcept sg:C_ActionState ;
+    skos:definition "Типовое состояние, в котором контур или исследователь принимает решение."@ru .
+
+sg:SystemModule a owl:Class ;
+    rdfs:label "Модуль системы"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_System .
+
+sg:MlopsContour a owl:Class ;
+    rdfs:label "MLOps-контур"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_MlopsContour ;
+    rdfs:subClassOf sg:SystemModule .
+
+sg:PrepareStage a owl:Class ;
+    rdfs:label "Подготовка кадров"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_PrepareStage ;
+    rdfs:subClassOf sg:DataStage .
+
+sg:RegisterStage a owl:Class ;
+    rdfs:label "Регистрация версии модели"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_RegisterStage ;
+    rdfs:subClassOf sg:MetaStage .
+
+sg:ConvertStage a owl:Class ;
+    rdfs:label "Конвертация в SCARED-раскладку"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_ConvertStage ;
+    rdfs:subClassOf sg:DataStage .
+
+sg:ParticipantRole a owl:Class ;
+    rdfs:label "Роль участника"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "role" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_Participant .
+
+sg:TrainStage a owl:Class ;
+    rdfs:label "Обучение Free-SurGS"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_TrainStage ;
+    rdfs:subClassOf sg:ComputeStage .
+
+sg:EvaluateStage a owl:Class ;
+    rdfs:label "Оценка метрик"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_EvaluateStage ;
+    rdfs:subClassOf sg:MetaStage .
+
+sg:StatusOk a sg:StatusValue ;
+    rdfs:label "выполнена"@ru .
+
+sg:ModelVersion a owl:Class ;
+    rdfs:label "Версия модели"@ru ;
+    sg:cacheHitEstimate 1.163e+02 ;
+    sg:expectedRecoveryS 5.6e+02 ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ModelVersion ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:Stage a owl:Class ;
+    rdfs:label "Стадия пайплайна"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_StageProcess .
+
+sg:StatusValue a owl:Class ;
+    rdfs:label "Статусное значение"@ru .
+
+sg:Artifact a owl:Class ;
+    rdfs:label "Артефакт прогона"@ru ;
+    sg:cacheHitEstimate 1.163e+02 ;
+    sg:created "2026-10-06" ;
+    sg:expectedRecoveryS 5.6e+02 ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_InformationArtifact .
+
