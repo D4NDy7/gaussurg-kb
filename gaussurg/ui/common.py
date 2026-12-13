@@ -44,7 +44,7 @@ def _wrap_label(text: str, width: int = 16) -> str:
     return "\n".join(words)
 
 
-def render_graph(
+def build_graph_html(
     nodes: list[dict],
     edges: list[dict],
     *,
@@ -52,28 +52,18 @@ def render_graph(
     physics: bool = True,
     hierarchical: bool = False,
     directed: bool = True,
-    key: str = "graph",
     spring_length: int = 620,
     show_edge_labels: bool = False,
-    width: int | None = None,
     level_separation: int = 220,
     node_spacing: int = 260,
-) -> Any:
-    """Нарисовать граф во всю ширину колонки.
-
-    Используется vis-network через pyvis с встроенным (не CDN) движком:
-    контейнер растягивается на 100% ширины колонки до панели «Что изменилось»,
-    подписи переносятся по словам, а расстояние между вершинами задаётся
-    параметром spring_length.
-    """
+    font_size: int = 17,
+    fit: bool = True,
+    zoom: float = 1.0,
+) -> str:
+    """Собрать HTML с vis-network: ширина 100%, крупные подписи, перенос строк."""
     import json
 
-    import streamlit.components.v1 as components
     from pyvis.network import Network
-
-    if not nodes:
-        st.info("Нет вершин для отображения: измените фильтры.")
-        return None
 
     options: dict[str, Any] = {
         "autoResize": True,
@@ -88,7 +78,7 @@ def render_graph(
                 "damping": 0.16,
                 "avoidOverlap": 1.0,
             },
-            "stabilization": {"enabled": True, "iterations": 1200, "fit": True},
+            "stabilization": {"enabled": True, "iterations": 1200, "fit": fit},
             "minVelocity": 0.4,
         },
         "layout": {
@@ -105,15 +95,20 @@ def render_graph(
         },
         "nodes": {
             "shape": "box",
-            "margin": {"top": 10, "bottom": 10, "left": 14, "right": 14},
+            "margin": {
+                "top": round(font_size * 0.6),
+                "bottom": round(font_size * 0.6),
+                "left": round(font_size * 0.8),
+                "right": round(font_size * 0.8),
+            },
             "borderWidth": 1,
             "font": {
-                "size": 13,
+                "size": font_size,
                 "face": "DejaVu Sans, Arial",
                 "strokeWidth": 0,
                 "align": "center",
             },
-            "widthConstraint": {"maximum": 190},
+            "widthConstraint": {"maximum": max(200, int(font_size * 14))},
             "chosen": {"node": True},
         },
         "edges": {
@@ -122,7 +117,7 @@ def render_graph(
             "width": 1,
             "arrows": {"to": {"enabled": directed, "scaleFactor": 0.6}},
             "font": {
-                "size": 11,
+                "size": max(11, font_size - 5),
                 "face": "DejaVu Sans, Arial",
                 "color": "#2F3B4A",
                 "background": "rgba(255,255,255,0.85)",
@@ -152,16 +147,17 @@ def render_graph(
         cdn_resources="in_line",
     )
     net.set_options(json.dumps(options))
+    wrap_chars = max(10, int(340 / font_size))
     for node in nodes:
         label = node.get("label", node["id"])
         net.add_node(
             node["id"],
-            label=_wrap_label(label),
+            label=_wrap_label(label, wrap_chars),
             title=node.get("title") or label,
             color=node.get("color") or "#97C2FC",
             shape=node.get("shape", "box"),
-            size=node.get("size", 16),
-            font={"size": 13, "face": "DejaVu Sans, Arial"},
+            size=node.get("size", 20),
+            font={"size": font_size, "face": "DejaVu Sans, Arial"},
         )
     for edge in edges:
         net.add_edge(
@@ -173,6 +169,62 @@ def render_graph(
             dashes=bool(edge.get("dashes")),
         )
     html = net.generate_html()
+    # после стабилизации выставляем масштаб, чтобы подписи не уменьшались
+    # автоподгонкой всего графа в окно
+    script = f"""
+<script>
+(function() {{
+  function applyZoom() {{
+    try {{ network.moveTo({{scale: {zoom}}}); }} catch (e) {{}}
+  }}
+  if (typeof network !== "undefined") {{
+    network.once("stabilizationIterationsDone", applyZoom);
+    setTimeout(applyZoom, 1500);
+  }}
+}})();
+</script>
+"""
+    return html.replace("</body>", script + "</body>")
+
+
+def render_graph(
+    nodes: list[dict],
+    edges: list[dict],
+    *,
+    height: int = 620,
+    physics: bool = True,
+    hierarchical: bool = False,
+    directed: bool = True,
+    key: str = "graph",
+    spring_length: int = 620,
+    show_edge_labels: bool = False,
+    level_separation: int = 220,
+    node_spacing: int = 260,
+    font_size: int = 17,
+    fit: bool = True,
+    zoom: float = 1.0,
+) -> Any:
+    """Нарисовать граф во всю ширину колонки (до панели изменений)."""
+    import streamlit.components.v1 as components
+
+    if not nodes:
+        st.info("Нет вершин для отображения: измените фильтры.")
+        return None
+    html = build_graph_html(
+        nodes,
+        edges,
+        height=height,
+        physics=physics,
+        hierarchical=hierarchical,
+        directed=directed,
+        spring_length=spring_length,
+        show_edge_labels=show_edge_labels,
+        level_separation=level_separation,
+        node_spacing=node_spacing,
+        font_size=font_size,
+        fit=fit,
+        zoom=zoom,
+    )
     components.html(html, height=height + 24, scrolling=False)
     return None
 

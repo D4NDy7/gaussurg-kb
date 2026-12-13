@@ -72,15 +72,26 @@ def render() -> None:
             )
 
         data = concept_graph_data(app, groups, selected_relations)
-        graph_left, graph_right, graph_far = st.columns([2, 2, 2])
+        graph_left, graph_mid, graph_right, graph_far = st.columns([2, 2, 2, 2])
         spacing = graph_left.slider(
-            "Расстояние между вершинами, px", 300, 1000, 620, 20, key="sem_spacing"
+            "Расстояние между вершинами, px", 300, 1000, 680, 20, key="sem_spacing"
+        )
+        font_size = graph_mid.slider(
+            "Размер подписей, pt", 12, 30, 18, 1, key="sem_font"
         )
         show_labels = graph_right.checkbox(
             "Подписи связей", value=False, key="sem_edge_labels"
         )
         graph_height = graph_far.slider(
-            "Высота графа, px", 420, 900, 700, 40, key="sem_height"
+            "Высота графа, px", 420, 1000, 760, 10, key="sem_height"
+        )
+        zoom = st.slider(
+            "Масштаб (1.0 — подписи в полный размер)",
+            0.5,
+            2.5,
+            1.0,
+            0.1,
+            key="sem_zoom",
         )
         selected = render_graph(
             data["nodes"],
@@ -88,12 +99,15 @@ def render() -> None:
             height=graph_height,
             spring_length=spacing,
             show_edge_labels=show_labels,
+            font_size=font_size,
+            zoom=zoom,
             key="sem_graph",
         )
         st.caption(
             f"Вершин: {len(data['nodes'])} · связей: {len(data['edges'])}. "
-            "Если граф плотный, увеличьте расстояние, выключите подписи связей и "
-            "оставьте 2–3 типа отношений; колесо мыши — масштаб, перетаскивание — сдвиг."
+            "Если подписи мелкие — увеличьте «Размер подписей» и «Масштаб»; "
+            "если граф плотный — увеличьте расстояние, выключите подписи связей и "
+            "оставьте 2–3 типа отношений. Колесо мыши — масштаб, перетаскивание — сдвиг."
         )
         if selected:
             st.session_state["sem_selected"] = selected

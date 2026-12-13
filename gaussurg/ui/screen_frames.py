@@ -290,21 +290,34 @@ def render() -> None:
         )
         data = frames.graph_data(include_instances=include_instances)
         spacing = control_left.slider(
-            "Расстояние между фреймами, px", 250, 900, 620, 20, key="frames_spacing"
+            "Расстояние между фреймами, px", 250, 900, 660, 20, key="frames_spacing"
         )
         hierarchical = control_right.checkbox(
             "Иерархическая раскладка (AKO сверху вниз)",
             value=True,
             key="frames_hier",
         )
+        font_size = st.slider(
+            "Размер подписей, pt", 12, 30, 17, 1, key="frames_font"
+        )
+        zoom = st.slider(
+            "Масштаб (1.0 — подписи в полный размер)",
+            0.5,
+            2.5,
+            1.0,
+            0.1,
+            key="frames_zoom",
+        )
         node = render_graph(
             data["nodes"],
             data["edges"],
-            height=700,
+            height=760,
             spring_length=spacing,
             hierarchical=hierarchical,
-            level_separation=260,
-            node_spacing=max(260, spacing // 2),
+            font_size=font_size,
+            zoom=zoom,
+            level_separation=300,
+            node_spacing=max(280, spacing // 2),
             key="frames_graph",
         )
         st.caption(
