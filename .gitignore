@@ -1,0 +1,14 @@
+# временные файлы
+.tmp/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# журналы прогонов создаются при работе приложения
+logs/*.log
+logs/trace_*.txt
+logs/trace_*.json
+logs/journal.txt

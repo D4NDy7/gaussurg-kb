@@ -1,0 +1,1093 @@
+# =====================================================================
+#  GaussSurg KB - граф urn:kb:semantic
+#  Модель 1. Семантическая сеть - взгляд бизнес-аналитика на систему
+#  SurgSplat: MLOps-контур управления жизненным циклом экспериментов
+#  по трёхмерной реконструкции операционного поля (Free-SurGS).
+#  Здесь только участники, цели, процессы, объекты и правила.
+# =====================================================================
+
+@prefix sg:   <http://example.org/gaussurg#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------
+# Метамодель сети
+# ---------------------------------------------------------------------
+sg:Concept a owl:Class ;
+    rdfs:label "Понятие сети"@ru ;
+    skos:definition "Вершина семантической сети: роль, цель, процесс, информационный или физический объект, правило, система."@ru .
+
+sg:conceptGroup a owl:DatatypeProperty ;
+    rdfs:label "группа понятия"@ru ;
+    rdfs:domain sg:Concept ;
+    rdfs:range xsd:string .
+
+sg:frame a owl:ObjectProperty ;
+    rdfs:label "представлено фреймом"@ru ;
+    skos:definition "Явная ссылка из вершины сети во фрейм-прототип или сценарий фреймовой модели."@ru ;
+    sg:inverseName "semanticConcept" ;
+    sg:inverseOf sg:semanticConcept ;
+    sg:relationFamily sg:FamBridge .
+
+sg:semanticConcept a owl:ObjectProperty ;
+    rdfs:label "соответствует понятию сети"@ru ;
+    sg:inverseName "frame" ;
+    sg:inverseOf sg:frame ;
+    sg:relationFamily sg:FamBridge .
+
+# =====================================================================
+#  РОЛИ И УЧАСТНИКИ
+# =====================================================================
+sg:C_Participant a sg:Concept ;
+    rdfs:label "Участник"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Человек, который создаёт, проверяет или использует результат контура."@ru .
+
+sg:C_ResearchParticipant a sg:Concept ;
+    rdfs:label "Участник исследования"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Участник, отвечающий за постановку и проведение эксперимента."@ru .
+
+sg:C_ClinicalParticipant a sg:Concept ;
+    rdfs:label "Клинический участник"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Участник, оценивающий клиническую пригодность реконструкции."@ru .
+
+sg:C_Investigator a sg:Concept ;
+    rdfs:label "Исследователь"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Аспирант, который запускает прогоны на одной рабочей станции с одним GPU и отвечает за эксперимент."@ru ;
+    sg:frame sg:InvestigatorRole .
+
+sg:C_Supervisor a sg:Concept ;
+    rdfs:label "Научный руководитель"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Принимает решение о достаточности результатов и утверждает выводы по эксперименту."@ru ;
+    sg:frame sg:SupervisorRole .
+
+sg:C_MLEngineer a sg:Concept ;
+    rdfs:label "ML-инженер"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Сопровождает стадии пайплайна, окружения обучения и разбор метрик."@ru ;
+    sg:frame sg:MLEngineerRole .
+
+sg:C_DevOpsEngineer a sg:Concept ;
+    rdfs:label "DevOps-инженер"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Отвечает за контейнеры, CI без GPU, оркестрацию и воспроизводимость окружений."@ru ;
+    sg:frame sg:DevOpsRole .
+
+sg:C_SurgeonExpert a sg:Concept ;
+    rdfs:label "Хирург-эксперт"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Оценивает, пригодна ли восстановленная трёхмерная сцена операции для разбора и обучения."@ru ;
+    sg:frame sg:SurgeonExpertRole .
+
+sg:C_Methodist a sg:Concept ;
+    rdfs:label "Преподаватель-методист"@ru ;
+    sg:conceptGroup "role" ;
+    skos:definition "Использует удачную реконструкцию как учебный материал по этапам операции."@ru .
+
+# =====================================================================
+#  ЦЕЛИ И ПОКАЗАТЕЛИ
+# =====================================================================
+sg:C_GoalReproducibility a sg:Concept ;
+    rdfs:label "Воспроизводимость эксперимента"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Любой прогон восстанавливается по run_id: какие кадры, какая модель глубины, сколько итераций, какая версия кода."@ru .
+
+sg:C_GoalExperimentSpeed a sg:Concept ;
+    rdfs:label "Скорость цикла эксперимента"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Сократить время между изменением кода и новым результатом за счёт кэша неизменившихся стадий."@ru .
+
+sg:C_GoalModelQuality a sg:Concept ;
+    rdfs:label "Качество реконструкции"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Максимизировать метрики синтеза новых ракурсов на тестовом разбиении."@ru .
+
+sg:C_GoalUpdateControl a sg:Concept ;
+    rdfs:label "Управляемость обновлений"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Ограничить задержку и очередь прогонов после обновления модели или данных."@ru .
+
+sg:C_MetricPSNR a sg:Concept ;
+    rdfs:label "Метрика PSNR"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Пиковое отношение сигнал/шум синтезированного ракурса, дБ; выше — лучше."@ru ;
+    sg:notLessThan 18.0 .
+
+sg:C_MetricSSIM a sg:Concept ;
+    rdfs:label "Метрика SSIM"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Структурное сходство синтезированного и исходного кадра, от 0 до 1; выше — лучше."@ru ;
+    sg:notLessThan 0.7 .
+
+sg:C_MetricLPIPS a sg:Concept ;
+    rdfs:label "Метрика LPIPS"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Перцептивное расстояние между кадрами; ниже — лучше."@ru ;
+    sg:notGreaterThan 0.45 .
+
+sg:C_MetricRunDuration a sg:Concept ;
+    rdfs:label "Длительность прогона"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Суммарное время стадий от подготовки кадров до регистрации версии."@ru ;
+    sg:notGreaterThan 90.0 .
+
+sg:C_MetricPeakDelay a sg:Concept ;
+    rdfs:label "Пиковая задержка"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Максимальная задержка выполнения прогона после возмущения в модели переходных процессов, с."@ru .
+
+sg:C_MetricRecoveryTime a sg:Concept ;
+    rdfs:label "Время восстановления"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Момент последнего выхода задержки за полосу плюс-минус 5 процентов от задания, с."@ru .
+
+sg:C_MetricQueuePeak a sg:Concept ;
+    rdfs:label "Пик очереди"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Максимальное число прогонов, ожидающих исполнения."@ru .
+
+sg:C_MetricCacheShare a sg:Concept ;
+    rdfs:label "Доля кэшированных стадий"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Отношение числа стадий, взятых из кэша DVC, к общему числу стадий прогона."@ru ;
+    sg:notLessThan 0.8 .
+
+sg:C_MetricSaturationShare a sg:Concept ;
+    rdfs:label "Доля времени в насыщении"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Доля времени, когда параллелизм прогонов упирается в предел n_max = 8."@ru ;
+    sg:notGreaterThan 0.05 .
+
+# =====================================================================
+#  БИЗНЕС-ПРОЦЕССЫ И ОПЕРАЦИИ
+# =====================================================================
+sg:C_ActionState a sg:Concept ;
+    rdfs:label "Типовая ситуация"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Состояние контура или прогона, в котором принимается решение: данные готовы, кадров мало, метрик нет."@ru ;
+    sg:isConditionOf sg:C_ModelPromotion .
+
+sg:C_Process a sg:Concept ;
+    rdfs:label "Процесс"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Действие или последовательность действий, преобразующая входы в результаты."@ru .
+
+sg:C_StageProcess a sg:Concept ;
+    rdfs:label "Стадия пайплайна"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Одна единица работы контура: читает манифест предыдущей стадии, пишет свой."@ru .
+
+sg:C_ControlProcess a sg:Concept ;
+    rdfs:label "Управляющий процесс"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Вспомогательный процесс контура: версионирование, кэш, оркестрация, реестр."@ru .
+
+sg:C_ExperimentLifecycle a sg:Concept ;
+    rdfs:label "Жизненный цикл эксперимента"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Полный проход от клипа операции до версии модели с алиасом и основанием продвижения."@ru .
+
+sg:C_PrepareStage a sg:Concept ;
+    rdfs:label "Подготовка кадров"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Нормализовать клип, отобрать до max_frames кадров и записать отпечаток набора."@ru ;
+    sg:frame sg:PrepareStage .
+
+sg:C_DepthStage a sg:Concept ;
+    rdfs:label "Оценка монокулярной глубины"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Построить карты глубины Depth Anything V3 (вес DA3-SMALL) для кадров клипа."@ru ;
+    sg:frame sg:DepthStage .
+
+sg:C_ConvertStage a sg:Concept ;
+    rdfs:label "Конвертация в SCARED-раскладку"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Разложить кадры, глубину, поток RAFT и позы в формат, который ожидает Free-SurGS, и проверить контракт данных."@ru ;
+    sg:frame sg:ConvertStage .
+
+sg:C_TrainStage a sg:Concept ;
+    rdfs:label "Обучение Free-SurGS"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Оптимизировать поле гауссовых примитивов на подготовленном датасете; единственная стадия с GPU."@ru ;
+    sg:frame sg:TrainStage .
+
+sg:C_EvaluateStage a sg:Concept ;
+    rdfs:label "Оценка метрик"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Разобрать лог обучения в точки PSNR/SSIM/LPIPS, записать metrics.json и прогон MLflow."@ru ;
+    sg:frame sg:EvaluateStage .
+
+sg:C_RegisterStage a sg:Concept ;
+    rdfs:label "Регистрация версии модели"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Привязать артефакты к прогону, создать версию в реестре и применить политику продвижения."@ru ;
+    sg:frame sg:RegisterStage .
+
+sg:C_Caching a sg:Concept ;
+    rdfs:label "Кэширование стадий"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Пропуск выполненной стадии, если её зависимости не менялись."@ru .
+
+sg:C_DataVersioning a sg:Concept ;
+    rdfs:label "Версионирование данных"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Хранение больших данных по указателям DVC вместо файлов в git."@ru .
+
+sg:C_ModelPromotion a sg:Concept ;
+    rdfs:label "Продвижение версии модели"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Назначение алиаса champion версии, которая лучше прежней не менее чем на min_delta."@ru .
+
+sg:C_EnvProvisioning a sg:Concept ;
+    rdfs:label "Подготовка окружений"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Раздельные conda-окружения mlops, surgsplat и freesurgs под разные стадии."@ru .
+
+sg:C_Orchestration a sg:Concept ;
+    rdfs:label "Оркестрация прогона"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Запуск стадий по порядку одной командой через Prefect, DVC или CLI."@ru .
+
+sg:C_ControlExperiment a sg:Concept ;
+    rdfs:label "Эксперимент по переходным процессам"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Сценарий E1-E5: возмущение нагрузки или обновление версии и измерение задержки, очереди и восстановления."@ru ;
+    sg:frame sg:ControlScenario .
+
+sg:C_SupervisorReview a sg:Concept ;
+    rdfs:label "Сверка результатов с руководителем"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Утверждение выводов эксперимента и решения о продолжении работы."@ru .
+
+# =====================================================================
+#  ПРИМЕРЫ-ЭКЗЕМПЛЯРЫ СОБЫТИЙ (N-арные отношения)
+# =====================================================================
+sg:C_RunEvent a sg:Concept ;
+    rdfs:label "Прогон эксперимента"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Событие, связывающее клип, конфигурацию, исполнителя и полученную версию модели."@ru .
+
+sg:C_IncidentEvent a sg:Concept ;
+    rdfs:label "Инцидент контура"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Событие сбоя контура, связывающее стадию, артефакт, причину и пострадавший показатель."@ru .
+
+# =====================================================================
+#  ИНФОРМАЦИОННЫЕ ОБЪЕКТЫ
+# =====================================================================
+sg:C_InformationArtifact a sg:Concept ;
+    rdfs:label "Информационный объект"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Документ, данные или сообщение, которые создаются и используются в процессах."@ru .
+
+sg:C_Dataset a sg:Concept ;
+    rdfs:label "Набор данных"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Подборка кадров, карт или полей, подготовленная для обработки."@ru .
+
+sg:C_ModelArtifact a sg:Concept ;
+    rdfs:label "Артефакт модели"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Файл, описывающий обученную модель или её версию."@ru .
+
+sg:C_Metrics a sg:Concept ;
+    rdfs:label "Метрики"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Числовые оценки качества реконструкции по точкам итераций."@ru .
+
+sg:C_Document a sg:Concept ;
+    rdfs:label "Документ"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Текстовый или табличный артефакт: отчёт, карточка модели, журнал."@ru .
+
+sg:C_Config a sg:Concept ;
+    rdfs:label "Конфигурация"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Параметры эксперимента, определяющие, какие стадии устарели."@ru .
+
+sg:C_Clip a sg:Concept ;
+    rdfs:label "Клип операции"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Вырезанный фрагмент лапароскопической записи Cholec80, например video24_clip005."@ru ;
+    sg:frame sg:ClipArtifact .
+
+sg:C_FrameSet a sg:Concept ;
+    rdfs:label "Набор кадров"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Отобранные кадры клипа, на которых считается отпечаток prepare."@ru ;
+    sg:frame sg:FrameSetArtifact .
+
+sg:C_DepthMaps a sg:Concept ;
+    rdfs:label "Карты глубины"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Файлы .npy с монокулярной глубиной по кадрам от Depth Anything V3."@ru ;
+    sg:frame sg:DepthArtifact .
+
+sg:C_FreeSurgsDataset a sg:Concept ;
+    rdfs:label "Датасет Free-SurGS"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Каталог SCARED-раскладки: input, monodep, flow, poses и meta.json."@ru ;
+    sg:frame sg:DatasetArtifact .
+
+sg:C_FlowField a sg:Concept ;
+    rdfs:label "Оптический поток"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Поле смещения пикселей между соседними кадрами, построенное RAFT."@ru .
+
+sg:C_PoseFile a sg:Concept ;
+    rdfs:label "Файл поз камеры"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "JSON с camera-calibration, camera-pose и timestamp для кадра; на Cholec80 поза записывается заглушкой."@ru .
+
+sg:C_Intrinsics a sg:Concept ;
+    rdfs:label "Интринсики камеры"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Матрица KL (fx, fy, cx, cy) в масштабе эталонного разрешения 1280x1024."@ru .
+
+sg:C_Checkpoint a sg:Concept ;
+    rdfs:label "Чекпоинт модели"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Файл chkpnt<итерация>.pth, сохранённый тренером Free-SurGS."@ru ;
+    sg:frame sg:CheckpointArtifact .
+
+sg:C_TrainLog a sg:Concept ;
+    rdfs:label "Лог обучения"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Единый файл stdout и stderr тренера, из которого извлекаются метрики."@ru ;
+    sg:frame sg:TrainLogArtifact .
+
+sg:C_MetricsJson a sg:Concept ;
+    rdfs:label "metrics.json"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Сводка точек оценки, финальных и лучших метрик, созданная стадией evaluate."@ru ;
+    sg:frame sg:MetricsArtifact .
+
+sg:C_StageManifest a sg:Concept ;
+    rdfs:label "Манифест стадии"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "JSON стадии с полями step, status и результатами; по нему определяется выполненность."@ru ;
+    sg:frame sg:ManifestArtifact .
+
+sg:C_ModelCard a sg:Concept ;
+    rdfs:label "Карточка модели"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "JSON с конфигурацией, метриками и чекпоинтами, прикладываемый к прогону MLflow."@ru ;
+    sg:frame sg:ModelCardArtifact .
+
+sg:C_ExperimentConfig a sg:Concept ;
+    rdfs:label "Конфигурация эксперимента"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "YAML-профиль quick или full: клип, max_frames, итерации, таймаут, параметры реестра."@ru ;
+    sg:frame sg:ConfigArtifact .
+
+sg:C_ConfigFingerprint a sg:Concept ;
+    rdfs:label "Отпечаток конфигурации"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Хеш параметров, который отличает эксперименты и инвалидирует кэш."@ru .
+
+sg:C_RunId a sg:Concept ;
+    rdfs:label "Идентификатор прогона"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Строка run_id, по которой восстанавливаются данные, модель и версия кода."@ru .
+
+sg:C_ModelVersion a sg:Concept ;
+    rdfs:label "Версия модели"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Целочисленная версия surgsplat-freesurgs в реестре MLflow с основанием продвижения."@ru ;
+    sg:frame sg:ModelVersion .
+
+sg:C_ChampionAlias a sg:Concept ;
+    rdfs:label "Алиас champion"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Метка текущей лучшей версии модели вместо устаревших стадий MLflow."@ru ;
+    sg:frame sg:ChampionAlias .
+
+sg:C_MlflowRun a sg:Concept ;
+    rdfs:label "Прогон MLflow"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Запись эксперимента в MLflow с параметрами, метриками по шагам и артефактами."@ru .
+
+sg:C_DvcLock a sg:Concept ;
+    rdfs:label "dvc.lock"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Файл блокировки DVC с хешами зависимостей и выходов всех шести стадий."@ru .
+
+sg:C_ControlReport a sg:Concept ;
+    rdfs:label "Отчёт по переходным процессам"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Сгенерированный отчёт control_report.md с графиками сценариев E1-E5."@ru ;
+    sg:frame sg:ControlReportArtifact .
+
+# --- характеристики как понятия ---
+sg:C_Attribute a sg:Concept ;
+    rdfs:label "Характеристика"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Измеримое свойство объекта, значение которого фиксируется в базе знаний."@ru .
+
+sg:C_AttrFramesUsed a sg:Concept ;
+    rdfs:label "Число кадров в прогоне"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Сколько кадров клипа попало в эксперимент: 32 в быстром профиле и 60 в полном."@ru ;
+    sg:propertyValue 60 ;
+    sg:notLessThan 8 .
+
+sg:C_AttrIterations a sg:Concept ;
+    rdfs:label "Число итераций обучения"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Количество шагов оптимизации Free-SurGS: 5000 в быстром профиле и 30000 в полном."@ru ;
+    sg:propertyValue 30000 ;
+    sg:notLessThan 1000 ;
+    sg:notGreaterThan 100000 .
+
+sg:C_AttrMinDelta a sg:Concept ;
+    rdfs:label "Порог продвижения min_delta"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Минимальный прирост метрики, при котором кандидат становится чемпионом; равен 0.01 PSNR."@ru ;
+    sg:propertyValue 0.01 ;
+    sg:notGreaterThan 1.0 .
+
+sg:C_AttrEvalInterval a sg:Concept ;
+    rdfs:label "Интервал оценки"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Шаг сетки оценки тренера: iter mod 5000 = 0, то есть точки 0, 5000, ..., 30000."@ru ;
+    sg:propertyValue 5000 .
+
+sg:C_AttrShDegree a sg:Concept ;
+    rdfs:label "Степень сферических гармоник"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Параметр sh_degree тренера, равный 3."@ru ;
+    sg:propertyValue 3 ;
+    sg:notGreaterThan 3 .
+
+sg:C_AttrTimeout a sg:Concept ;
+    rdfs:label "Таймаут стадии"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Предельное время стадии: 3600 с у быстрого профиля и 21600 с у полного."@ru ;
+    sg:notLessThan 600 .
+
+sg:C_AttributeResolution a sg:Concept ;
+    rdfs:label "Разрешение кадра"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Размер кадра клипа: 854x480 в исследовательском клипе."@ru ;
+    sg:propertyValue "854x480" .
+
+# =====================================================================
+#  ФИЗИЧЕСКИЕ ОБЪЕКТЫ
+# =====================================================================
+sg:C_PhysicalEntity a sg:Concept ;
+    rdfs:label "Физический объект"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Материальный объект операционной или вычислительного узла."@ru .
+
+sg:C_Equipment a sg:Concept ;
+    rdfs:label "Оборудование"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Техническое средство, участвующее в съёмке или вычислениях."@ru .
+
+sg:C_SurgicalTower a sg:Concept ;
+    rdfs:label "Лапароскопическая стойка"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Комплекс с камерой, осветителем и регистратором в операционной."@ru ;
+    sg:frame sg:SurgicalTower .
+
+sg:C_EndoscopeCamera a sg:Concept ;
+    rdfs:label "Эндоскопическая камера"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Моноскопическая камера на лапароскопе, дающая единственный вид операционного поля."@ru ;
+    sg:frame sg:EndoscopeCamera .
+
+sg:C_Laparoscope a sg:Concept ;
+    rdfs:label "Лапароскоп"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Трубка с оптикой, вводимая в брюшную полость и несущая камеру."@ru ;
+    sg:frame sg:Laparoscope .
+
+sg:C_OperatingField a sg:Concept ;
+    rdfs:label "Операционное поле"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Ткани и органы в зоне операции, которые восстанавливаются в трёхмерном виде."@ru .
+
+sg:C_Workstation a sg:Concept ;
+    rdfs:label "Рабочая станция исследователя"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Машина, на которой запускается контур и лежат данные эксперимента."@ru ;
+    sg:frame sg:Workstation .
+
+sg:C_Gpu a sg:Concept ;
+    rdfs:label "GPU"@ru ;
+    sg:conceptGroup "physical" ;
+    skos:definition "Единственный ускоритель с CUDA 12.4, который занимает только стадия обучения."@ru ;
+    sg:frame sg:GpuNode .
+
+# =====================================================================
+#  БИЗНЕС-ПРАВИЛА И ОГРАНИЧЕНИЯ
+# =====================================================================
+sg:C_RegReproducibility a sg:Concept ;
+    rdfs:label "Требование воспроизводимости"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Прогон обязан восстанавливаться по run_id: кадры, модель глубины, итерации и версия кода."@ru .
+
+sg:C_RegIdempotency a sg:Concept ;
+    rdfs:label "Требование идемпотентности стадий"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Выполненная стадия при повторном запуске пропускается и перезапускается только с флагом force."@ru .
+
+sg:C_RegPromotion a sg:Concept ;
+    rdfs:label "Политика продвижения модели"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Продвинуть, если чемпиона нет или метрика кандидата лучше метрики чемпиона не менее чем на min_delta."@ru .
+
+sg:C_RegChampionAlias a sg:Concept ;
+    rdfs:label "Правило алиаса champion"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Текущая лучшая версия помечается алиасом champion, а не стадией реестра."@ru .
+
+sg:C_RegDataContract a sg:Concept ;
+    rdfs:label "Контракт данных SCARED"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Число кадров, карт глубины и файлов поз совпадает, потоков на один меньше, ключи npz и масштаб интринсиков проверяются."@ru .
+
+sg:C_RegLicense a sg:Concept ;
+    rdfs:label "Лицензия Cholec80"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Лицензия CC BY-NC-SA 4.0 запрещает распространение, поэтому исходные видео не версионируются."@ru .
+
+sg:C_RegGpuSingle a sg:Concept ;
+    rdfs:label "Ограничение одного GPU"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "На рабочей станции один ускоритель, и обучение — единственная стадия, которая его занимает."@ru .
+
+sg:C_RegEvalGrid a sg:Concept ;
+    rdfs:label "Правило сетки оценки"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Точки метрик берутся на сетке iter mod 5000 = 0, итерация назначается по сетке, а не по соседней строке лога."@ru .
+
+sg:C_RegStageBoundary a sg:Concept ;
+    rdfs:label "Граница окружений"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Стадии не импортируют torch, а вызывают подпроцесс в нужном интерпретаторе."@ru .
+
+sg:C_RegManifest a sg:Concept ;
+    rdfs:label "Манифест как источник истины"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Выполненность и входы стадии определяются только по её манифесту."@ru .
+
+sg:C_RegDvcCache a sg:Concept ;
+    rdfs:label "Запрет записи в чужой выход"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Нельзя писать в каталог выхода другой стадии: это инвалидирует кэш DVC."@ru .
+
+sg:C_RegMlflowDb a sg:Concept ;
+    rdfs:label "Требование БД для реестра"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Реестр MLflow требует SQLite или иную БД: при file:// регистрация модели молча не работает."@ru .
+
+sg:C_RegSupervisorReview a sg:Concept ;
+    rdfs:label "Правило утверждения результатов"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Выводы эксперимента утверждает научный руководитель после сверки метрик и отчёта."@ru .
+
+# =====================================================================
+#  СИСТЕМА, МОДУЛИ, ВНЕШНИЕ СИСТЕМЫ
+# =====================================================================
+sg:C_System a sg:Concept ;
+    rdfs:label "Система"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Программный комплекс, автоматизирующий процессы."@ru .
+
+sg:C_ExternalSystem a sg:Concept ;
+    rdfs:label "Внешняя система"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Система за границей автоматизации, с которой идёт обмен данными."@ru .
+
+sg:C_SurgSplatSystem a sg:Concept ;
+    rdfs:label "Система SurgSplat"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Комплекс трёхмерной реконструкции операционного поля из моноскопического видео на основе Free-SurGS и 3D-гауссиан."@ru ;
+    sg:frame sg:SurgSplatSystem .
+
+sg:C_MlopsContour a sg:Concept ;
+    rdfs:label "MLOps-контур"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Обвязка вокруг исследовательского кода: версионирование данных, трекинг, оркестрация стадий и реестр моделей."@ru ;
+    sg:frame sg:MlopsContour .
+
+sg:C_StageRunner a sg:Concept ;
+    rdfs:label "Модуль стадий"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Единственная реализация работы шести стадий, общая для Prefect и DVC."@ru ;
+    sg:frame sg:StageRunnerModule .
+
+sg:C_RunContext a sg:Concept ;
+    rdfs:label "Контекст прогона"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Каталоги прогона, чтение и запись манифестов, запуск подпроцессов с логированием."@ru ;
+    sg:frame sg:RunContextModule .
+
+sg:C_ConfigSchema a sg:Concept ;
+    rdfs:label "Схема конфигурации"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Декларативная pydantic-схема эксперимента и вычисление отпечатка конфигурации."@ru ;
+    sg:frame sg:ConfigModule .
+
+sg:C_Tracker a sg:Concept ;
+    rdfs:label "Модуль трекинга"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Запись параметров, метрик и артефактов прогона в MLflow."@ru ;
+    sg:frame sg:TrackerModule .
+
+sg:C_Registry a sg:Concept ;
+    rdfs:label "Модуль реестра"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Регистрация версии, чтение чемпиона и применение политики продвижения."@ru ;
+    sg:frame sg:RegistryModule .
+
+sg:C_PrefectFlow a sg:Concept ;
+    rdfs:label "Поток Prefect"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Флоу surgsplat-pipeline с задачами, повторами и запуском тех же стадий."@ru ;
+    sg:frame sg:PrefectFlowModule .
+
+sg:C_ControlModel a sg:Concept ;
+    rdfs:label "Динамическая модель контура"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Линеаризованная модель первого порядка с запаздыванием и ПИ-регулятором параллелизма."@ru ;
+    sg:frame sg:ControlModelModule .
+
+sg:C_ControlExperiments a sg:Concept ;
+    rdfs:label "Модуль экспериментов E1-E5"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Сценарии возмущений и генерация отчёта по переходным процессам."@ru ;
+    sg:frame sg:ControlExperimentsModule .
+
+sg:C_Cli a sg:Concept ;
+    rdfs:label "CLI контура"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Единая точка входа с командами run, stage, control, status и runs."@ru ;
+    sg:frame sg:CliModule .
+
+sg:C_Converter a sg:Concept ;
+    rdfs:label "Конвертер датасета"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Скрипт cholec80_to_freesurgs.py: раскладка, глубина, поток и проверка контракта."@ru ;
+    sg:frame sg:ConverterModule .
+
+sg:C_DepthAnything a sg:Concept ;
+    rdfs:label "Depth Anything V3"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Сторонняя модель монокулярной глубины, запускаемая в окружении surgsplat."@ru ;
+    sg:frame sg:DepthAnythingModule .
+
+sg:C_FreeSurgs a sg:Concept ;
+    rdfs:label "Тренер Free-SurGS"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Внешний репозиторий метода pose-free 3D-реконструкции с train.py и жёсткой SCARED-раскладкой."@ru ;
+    sg:frame sg:FreeSurgsModule .
+
+sg:C_ExtDvc a sg:Concept ;
+    rdfs:label "DVC"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Слой версионирования данных и кэширования стадий; в проекте инициализирован без git-контроля."@ru ;
+    sg:frame sg:DvcConnector .
+
+sg:C_ExtMlflow a sg:Concept ;
+    rdfs:label "MLflow"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Хранилище прогонов и реестр моделей с алиасами и версиями."@ru ;
+    sg:frame sg:MlflowConnector .
+
+sg:C_ExtPrefect a sg:Concept ;
+    rdfs:label "Prefect"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Оркестратор задач с повторами и сервером для локального стенда."@ru ;
+    sg:frame sg:PrefectConnector .
+
+sg:C_ExtDocker a sg:Concept ;
+    rdfs:label "Docker"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Контейнеры оркестрации и обучения, а также локальный стенд MLflow-Prefect-Postgres."@ru ;
+    sg:frame sg:DockerConnector .
+
+sg:C_ExtCholec80 a sg:Concept ;
+    rdfs:label "Датасет Cholec80"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Публичный датасет лапароскопических операций под лицензией CC BY-NC-SA 4.0."@ru ;
+    sg:frame sg:Cholec80Dataset .
+
+sg:C_ExtEndoSLAM a sg:Concept ;
+    rdfs:label "Датасет EndoSLAM"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Датасет с истинными позами камеры, пригодный для оценки точности траектории."@ru ;
+    sg:frame sg:EndoSlamDataset .
+
+sg:C_ExtWandb a sg:Concept ;
+    rdfs:label "Weights and Biases"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Внешний логгер тренера, который в контуре всегда работает в офлайн-режиме."@ru .
+
+sg:C_ExtGithub a sg:Concept ;
+    rdfs:label "Репозиторий Free-SurGS"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Внешний исходный код метода, подключаемый как подпроцесс обучения."@ru .
+
+# =====================================================================
+#  ЭКЗЕМПЛЯРЫ ПОНЯТИЙ В СЕТИ
+# =====================================================================
+sg:C_VIDEO24_CLIP005 a sg:Concept ;
+    rdfs:label "Клип video24_clip005"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Клип операции из Cholec80: 60 кадров разрешения 854x480, сцена 24, данные 5."@ru .
+
+sg:C_CONFIG_FULL a sg:Concept ;
+    rdfs:label "Профиль cholec80-full"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Конфигурация основного эксперимента: 60 кадров, 30000 итераций, таймаут 21600 с."@ru .
+
+sg:C_MODEL_V2 a sg:Concept ;
+    rdfs:label "Версия модели v2"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Версия, ставшая чемпионом: PSNR 21.542, SSIM 0.7813, LPIPS 0.3246."@ru .
+
+sg:C_MODEL_V3 a sg:Concept ;
+    rdfs:label "Версия модели v3"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Пересчитанная версия с теми же метриками, не продвинутая: прирост 0.0000 меньше min_delta."@ru .
+
+sg:C_RUN_FULL a sg:Concept ;
+    rdfs:label "Прогон полного профиля"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Сеанс от клипа до версии v2 с прогоном MLflow baaf215d."@ru .
+
+sg:C_INC_DVC_002 a sg:Concept ;
+    rdfs:label "Инцидент INC-DVC-002"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Запись карточки модели в каталог model/ сбросила кэш DVC и перезапустила обучение."@ru .
+
+# =====================================================================
+#  СВЯЗИ СЕТИ
+# =====================================================================
+
+# --- родовидовые ---
+sg:C_ResearchParticipant sg:isA sg:C_Participant .
+sg:C_ClinicalParticipant sg:isA sg:C_Participant .
+sg:C_Investigator sg:isA sg:C_ResearchParticipant .
+sg:C_Supervisor sg:isA sg:C_ResearchParticipant .
+sg:C_MLEngineer sg:isA sg:C_ResearchParticipant .
+sg:C_DevOpsEngineer sg:isA sg:C_ResearchParticipant .
+sg:C_SurgeonExpert sg:isA sg:C_ClinicalParticipant .
+sg:C_Methodist sg:isA sg:C_ClinicalParticipant .
+
+sg:C_StageProcess sg:isA sg:C_Process .
+sg:C_ActionState sg:isA sg:C_Process .sg:C_ControlProcess sg:isA sg:C_Process .
+sg:C_ExperimentLifecycle sg:isA sg:C_Process .
+sg:C_PrepareStage sg:isA sg:C_StageProcess .
+sg:C_DepthStage sg:isA sg:C_StageProcess .
+sg:C_ConvertStage sg:isA sg:C_StageProcess .
+sg:C_TrainStage sg:isA sg:C_StageProcess .
+sg:C_EvaluateStage sg:isA sg:C_StageProcess .
+sg:C_RegisterStage sg:isA sg:C_StageProcess .
+sg:C_Caching sg:isA sg:C_ControlProcess .
+sg:C_DataVersioning sg:isA sg:C_ControlProcess .
+sg:C_ModelPromotion sg:isA sg:C_ControlProcess .
+sg:C_EnvProvisioning sg:isA sg:C_ControlProcess .
+sg:C_Orchestration sg:isA sg:C_ControlProcess .
+sg:C_ControlExperiment sg:isA sg:C_ControlProcess .
+sg:C_SupervisorReview sg:isA sg:C_ControlProcess .
+sg:C_RunEvent sg:isA sg:C_Process .
+sg:C_IncidentEvent sg:isA sg:C_Process .
+
+sg:C_Dataset sg:isA sg:C_InformationArtifact .
+sg:C_ModelArtifact sg:isA sg:C_InformationArtifact .
+sg:C_Metrics sg:isA sg:C_InformationArtifact .
+sg:C_Document sg:isA sg:C_InformationArtifact .
+sg:C_Config sg:isA sg:C_InformationArtifact .
+sg:C_Attribute sg:isA sg:C_InformationArtifact .
+sg:C_Clip sg:isA sg:C_Dataset .
+sg:C_FrameSet sg:isA sg:C_Dataset .
+sg:C_DepthMaps sg:isA sg:C_Dataset .
+sg:C_FreeSurgsDataset sg:isA sg:C_Dataset .
+sg:C_FlowField sg:isA sg:C_Dataset .
+sg:C_Checkpoint sg:isA sg:C_ModelArtifact .
+sg:C_ModelCard sg:isA sg:C_ModelArtifact .
+sg:C_ModelVersion sg:isA sg:C_ModelArtifact .
+sg:C_ChampionAlias sg:isA sg:C_ModelArtifact .
+sg:C_MetricsJson sg:isA sg:C_Metrics .
+sg:C_TrainLog sg:isA sg:C_Document .
+sg:C_StageManifest sg:isA sg:C_Document .
+sg:C_DvcLock sg:isA sg:C_Document .
+sg:C_ControlReport sg:isA sg:C_Document .
+sg:C_ExperimentConfig sg:isA sg:C_Config .
+sg:C_ConfigFingerprint sg:isA sg:C_Config .
+sg:C_RunId sg:isA sg:C_Config .
+sg:C_PoseFile sg:isA sg:C_InformationArtifact .
+sg:C_Intrinsics sg:isA sg:C_InformationArtifact .
+sg:C_MlflowRun sg:isA sg:C_InformationArtifact .
+sg:C_AttrFramesUsed sg:isA sg:C_Attribute .
+sg:C_AttrIterations sg:isA sg:C_Attribute .
+sg:C_AttrMinDelta sg:isA sg:C_Attribute .
+sg:C_AttrEvalInterval sg:isA sg:C_Attribute .
+sg:C_AttrShDegree sg:isA sg:C_Attribute .
+sg:C_AttrTimeout sg:isA sg:C_Attribute .
+sg:C_AttributeResolution sg:isA sg:C_Attribute .
+
+sg:C_Equipment sg:isA sg:C_PhysicalEntity .
+sg:C_SurgicalTower sg:isA sg:C_Equipment .
+sg:C_EndoscopeCamera sg:isA sg:C_Equipment .
+sg:C_Laparoscope sg:isA sg:C_Equipment .
+sg:C_Workstation sg:isA sg:C_Equipment .
+sg:C_Gpu sg:isA sg:C_Equipment .
+sg:C_OperatingField sg:isA sg:C_PhysicalEntity .
+
+sg:C_ExternalSystem sg:isA sg:C_System .
+sg:C_SurgSplatSystem sg:isA sg:C_System .
+sg:C_MlopsContour sg:isA sg:C_System .
+sg:C_StageRunner sg:isA sg:C_System .
+sg:C_RunContext sg:isA sg:C_System .
+sg:C_ConfigSchema sg:isA sg:C_System .
+sg:C_Tracker sg:isA sg:C_System .
+sg:C_Registry sg:isA sg:C_System .
+sg:C_PrefectFlow sg:isA sg:C_System .
+sg:C_ControlModel sg:isA sg:C_System .
+sg:C_ControlExperiments sg:isA sg:C_System .
+sg:C_Cli sg:isA sg:C_System .
+sg:C_Converter sg:isA sg:C_System .
+sg:C_DepthAnything sg:isA sg:C_System .
+sg:C_FreeSurgs sg:isA sg:C_System .
+sg:C_ExtDvc sg:isA sg:C_ExternalSystem .
+sg:C_ExtMlflow sg:isA sg:C_ExternalSystem .
+sg:C_ExtPrefect sg:isA sg:C_ExternalSystem .
+sg:C_ExtDocker sg:isA sg:C_ExternalSystem .
+sg:C_ExtCholec80 sg:isA sg:C_ExternalSystem .
+sg:C_ExtEndoSLAM sg:isA sg:C_ExternalSystem .
+sg:C_ExtWandb sg:isA sg:C_ExternalSystem .
+sg:C_ExtGithub sg:isA sg:C_ExternalSystem .
+
+sg:C_VIDEO24_CLIP005 sg:instanceOf sg:C_Clip .
+sg:C_CONFIG_FULL sg:instanceOf sg:C_ExperimentConfig .
+sg:C_MODEL_V2 sg:instanceOf sg:C_ModelVersion .
+sg:C_MODEL_V3 sg:instanceOf sg:C_ModelVersion .
+sg:C_RUN_FULL sg:instanceOf sg:C_RunEvent .
+sg:C_INC_DVC_002 sg:instanceOf sg:C_IncidentEvent .
+
+# --- атрибутивные ---
+sg:C_GoalModelQuality sg:hasProperty sg:C_MetricPSNR .
+sg:C_GoalModelQuality sg:hasProperty sg:C_MetricSSIM .
+sg:C_GoalModelQuality sg:hasProperty sg:C_MetricLPIPS .
+sg:C_GoalExperimentSpeed sg:hasProperty sg:C_MetricRunDuration .
+sg:C_GoalExperimentSpeed sg:hasProperty sg:C_MetricCacheShare .
+sg:C_GoalUpdateControl sg:hasProperty sg:C_MetricPeakDelay .
+sg:C_GoalUpdateControl sg:hasProperty sg:C_MetricRecoveryTime .
+sg:C_GoalUpdateControl sg:hasProperty sg:C_MetricQueuePeak .
+sg:C_GoalUpdateControl sg:hasProperty sg:C_MetricSaturationShare .
+sg:C_GoalReproducibility sg:hasProperty sg:C_RunId .
+sg:C_Clip sg:hasProperty sg:C_AttrFramesUsed .
+sg:C_Clip sg:hasProperty sg:C_AttributeResolution .
+sg:C_TrainStage sg:hasProperty sg:C_AttrIterations .
+sg:C_TrainStage sg:hasProperty sg:C_AttrShDegree .
+sg:C_TrainStage sg:hasProperty sg:C_AttrTimeout .
+sg:C_EvaluateStage sg:hasProperty sg:C_AttrEvalInterval .
+sg:C_RegisterStage sg:hasProperty sg:C_AttrMinDelta .
+sg:C_StageProcess sg:hasProperty sg:C_AttrTimeout .
+sg:C_TrainStage sg:hasProperty sg:C_AttrIterations .
+
+# --- часть - целое ---
+sg:C_MlopsContour sg:partOf sg:C_SurgSplatSystem .
+sg:C_FreeSurgs sg:partOf sg:C_SurgSplatSystem .
+sg:C_DepthAnything sg:partOf sg:C_SurgSplatSystem .
+sg:C_StageRunner sg:partOf sg:C_MlopsContour .
+sg:C_RunContext sg:partOf sg:C_MlopsContour .
+sg:C_ConfigSchema sg:partOf sg:C_MlopsContour .
+sg:C_Tracker sg:partOf sg:C_MlopsContour .
+sg:C_Registry sg:partOf sg:C_MlopsContour .
+sg:C_PrefectFlow sg:partOf sg:C_MlopsContour .
+sg:C_ControlModel sg:partOf sg:C_MlopsContour .
+sg:C_ControlExperiments sg:partOf sg:C_MlopsContour .
+sg:C_Cli sg:partOf sg:C_MlopsContour .
+sg:C_Converter sg:partOf sg:C_MlopsContour .
+sg:C_PrepareStage sg:partOf sg:C_ExperimentLifecycle .
+sg:C_DepthStage sg:partOf sg:C_ExperimentLifecycle .
+sg:C_ConvertStage sg:partOf sg:C_ExperimentLifecycle .
+sg:C_TrainStage sg:partOf sg:C_ExperimentLifecycle .
+sg:C_EvaluateStage sg:partOf sg:C_ExperimentLifecycle .
+sg:C_RegisterStage sg:partOf sg:C_ExperimentLifecycle .
+sg:C_Intrinsics sg:partOf sg:C_PoseFile .
+sg:C_FlowField sg:partOf sg:C_FreeSurgsDataset .
+sg:C_DepthMaps sg:partOf sg:C_FreeSurgsDataset .
+sg:C_FrameSet sg:partOf sg:C_Clip .
+sg:C_SurgicalTower sg:consistsOf sg:C_EndoscopeCamera .
+sg:C_SurgicalTower sg:consistsOf sg:C_Laparoscope .
+sg:C_Workstation sg:consistsOf sg:C_Gpu .
+
+# --- функциональные ---
+sg:C_Investigator sg:performs sg:C_PrepareStage .
+sg:C_Investigator sg:performs sg:C_TrainStage .
+sg:C_Investigator sg:performs sg:C_SupervisorReview .
+sg:C_MLEngineer sg:performs sg:C_EvaluateStage .
+sg:C_MLEngineer sg:performs sg:C_ConvertStage .
+sg:C_MLEngineer sg:performs sg:C_RegisterStage .
+sg:C_Investigator sg:performs sg:C_RegisterStage .
+sg:C_Investigator sg:performs sg:C_EvaluateStage .
+sg:C_DevOpsEngineer sg:performs sg:C_Orchestration .
+sg:C_DevOpsEngineer sg:performs sg:C_EnvProvisioning .
+sg:C_Supervisor sg:performs sg:C_SupervisorReview .
+sg:C_SurgeonExpert sg:performs sg:C_EvaluateStage .
+sg:C_Methodist sg:performs sg:C_SupervisorReview .
+
+sg:C_PrepareStage sg:uses sg:C_Clip .
+sg:C_PrepareStage sg:uses sg:C_ExperimentConfig .
+sg:C_DepthStage sg:uses sg:C_FrameSet .
+sg:C_DepthStage sg:uses sg:C_DepthAnything .
+sg:C_ConvertStage sg:uses sg:C_DepthMaps .
+sg:C_ConvertStage sg:uses sg:C_Converter .
+sg:C_ConvertStage sg:uses sg:C_Intrinsics .
+sg:C_TrainStage sg:uses sg:C_FreeSurgsDataset .
+sg:C_TrainStage sg:uses sg:C_ExperimentConfig .
+sg:C_TrainStage sg:uses sg:C_Gpu .
+sg:C_EvaluateStage sg:uses sg:C_TrainLog .
+sg:C_EvaluateStage sg:uses sg:C_Intrinsics .
+sg:C_RegisterStage sg:uses sg:C_MetricsJson .
+sg:C_RegisterStage sg:uses sg:C_ModelCard .
+sg:C_RegisterStage sg:uses sg:C_Registry .
+sg:C_Orchestration sg:uses sg:C_StageRunner .
+sg:C_Orchestration sg:uses sg:C_PrefectFlow .
+sg:C_DataVersioning sg:uses sg:C_ExtDvc .
+sg:C_Caching sg:uses sg:C_DvcLock .
+sg:C_ModelPromotion sg:uses sg:C_ChampionAlias .
+sg:C_ControlExperiment sg:uses sg:C_ControlModel .
+sg:C_ControlExperiment sg:uses sg:C_ControlReport .
+
+sg:C_PrepareStage sg:creates sg:C_FrameSet .
+sg:C_PrepareStage sg:creates sg:C_StageManifest .
+sg:C_PrepareStage sg:creates sg:C_ConfigFingerprint .
+sg:C_DepthStage sg:creates sg:C_DepthMaps .
+sg:C_DepthStage sg:creates sg:C_StageManifest .
+sg:C_ConvertStage sg:creates sg:C_FreeSurgsDataset .
+sg:C_ConvertStage sg:creates sg:C_FlowField .
+sg:C_ConvertStage sg:creates sg:C_PoseFile .
+sg:C_TrainStage sg:creates sg:C_Checkpoint .
+sg:C_TrainStage sg:creates sg:C_TrainLog .
+sg:C_EvaluateStage sg:creates sg:C_MetricsJson .
+sg:C_EvaluateStage sg:creates sg:C_MlflowRun .
+sg:C_RegisterStage sg:creates sg:C_ModelCard .
+sg:C_RegisterStage sg:creates sg:C_ModelVersion .
+sg:C_RegisterStage sg:creates sg:C_StageManifest .
+sg:C_ExperimentLifecycle sg:creates sg:C_RunId .
+sg:C_ControlExperiment sg:creates sg:C_ControlReport .
+sg:C_Cli sg:creates sg:C_RunId .
+sg:C_Tracker sg:creates sg:C_MlflowRun .
+sg:C_Registry sg:creates sg:C_ModelVersion .
+sg:C_Registry sg:creates sg:C_ChampionAlias .
+sg:C_StageRunner sg:creates sg:C_StageManifest .
+sg:C_Converter sg:creates sg:C_FreeSurgsDataset .
+sg:C_DepthAnything sg:creates sg:C_DepthMaps .
+sg:C_FreeSurgs sg:creates sg:C_Checkpoint .
+
+sg:C_MlopsContour sg:automates sg:C_PrepareStage .
+sg:C_MlopsContour sg:automates sg:C_DepthStage .
+sg:C_MlopsContour sg:automates sg:C_ConvertStage .
+sg:C_MlopsContour sg:automates sg:C_EvaluateStage .
+sg:C_MlopsContour sg:automates sg:C_RegisterStage .
+sg:C_MlopsContour sg:automates sg:C_Caching .
+sg:C_MlopsContour sg:automates sg:C_DataVersioning .
+sg:C_MlopsContour sg:automates sg:C_ModelPromotion .
+sg:C_MlopsContour sg:automates sg:C_Orchestration .
+sg:C_MlopsContour sg:automates sg:C_EnvProvisioning .
+sg:C_ControlExperiments sg:automates sg:C_ControlExperiment .
+
+sg:C_Caching sg:affects sg:C_GoalExperimentSpeed .
+sg:C_ModelPromotion sg:affects sg:C_GoalModelQuality .
+sg:C_ControlExperiment sg:affects sg:C_GoalUpdateControl .
+sg:C_DataVersioning sg:affects sg:C_GoalReproducibility .
+sg:C_EnvProvisioning sg:affects sg:C_GoalReproducibility .
+sg:C_TrainStage sg:affects sg:C_GoalModelQuality .
+sg:C_RegisterStage sg:affects sg:C_GoalUpdateControl .
+sg:C_IncidentEvent sg:affects sg:C_MetricCacheShare .
+
+# --- причинно-следственные ---
+sg:C_IncidentEvent sg:causes sg:C_Caching .
+sg:C_RegLicense sg:isConditionOf sg:C_DataVersioning .
+sg:C_RegDataContract sg:isConditionOf sg:C_TrainStage .
+sg:C_Intrinsics sg:isConditionOf sg:C_ConvertStage .
+sg:C_MetricsJson sg:isConditionOf sg:C_RegisterStage .
+sg:C_PoseFile sg:isConditionOf sg:C_TrainStage .
+sg:C_StageManifest sg:isConditionOf sg:C_Caching .
+
+# --- временные ---
+sg:C_PrepareStage sg:precedes sg:C_DepthStage .
+sg:C_DepthStage sg:precedes sg:C_ConvertStage .
+sg:C_ConvertStage sg:precedes sg:C_TrainStage .
+sg:C_TrainStage sg:precedes sg:C_EvaluateStage .
+sg:C_EvaluateStage sg:precedes sg:C_RegisterStage .
+sg:C_RegisterStage sg:precedes sg:C_SupervisorReview .
+sg:C_DataVersioning sg:precedes sg:C_Orchestration .
+sg:C_Orchestration sg:precedes sg:C_ExperimentLifecycle .
+sg:C_ModelPromotion sg:occursDuring sg:C_RegisterStage .
+sg:C_Caching sg:occursDuring sg:C_ExperimentLifecycle .
+sg:C_ControlExperiment sg:occursDuring sg:C_ExperimentLifecycle .
+sg:C_RunEvent sg:occursDuring sg:C_ExperimentLifecycle .
+sg:C_IncidentEvent sg:occursDuring sg:C_RegisterStage .
+
+# --- нормативные ---
+sg:C_RegReproducibility sg:regulates sg:C_ExperimentLifecycle .
+sg:C_RegReproducibility sg:constrains sg:C_RunId .
+sg:C_RegReproducibility sg:constrains sg:C_ConfigFingerprint .
+sg:C_RegIdempotency sg:regulates sg:C_Caching .
+sg:C_RegIdempotency sg:constrains sg:C_StageManifest .
+sg:C_RegPromotion sg:regulates sg:C_ModelPromotion .
+sg:C_RegPromotion sg:constrains sg:C_ModelVersion .
+sg:C_RegChampionAlias sg:regulates sg:C_ModelPromotion .
+sg:C_RegChampionAlias sg:constrains sg:C_ChampionAlias .
+sg:C_RegDataContract sg:regulates sg:C_ConvertStage .
+sg:C_RegDataContract sg:constrains sg:C_FreeSurgsDataset .
+sg:C_RegLicense sg:regulates sg:C_DataVersioning .
+sg:C_RegLicense sg:constrains sg:C_Clip .
+sg:C_RegGpuSingle sg:regulates sg:C_TrainStage .
+sg:C_RegGpuSingle sg:constrains sg:C_Gpu .
+sg:C_RegEvalGrid sg:regulates sg:C_EvaluateStage .
+sg:C_RegEvalGrid sg:constrains sg:C_MetricsJson .
+sg:C_RegStageBoundary sg:regulates sg:C_Orchestration .
+sg:C_RegStageBoundary sg:constrains sg:C_StageRunner .
+sg:C_RegManifest sg:regulates sg:C_Caching .
+sg:C_RegManifest sg:constrains sg:C_StageManifest .
+sg:C_RegDvcCache sg:regulates sg:C_RegisterStage .
+sg:C_RegDvcCache sg:constrains sg:C_ModelCard .
+sg:C_RegMlflowDb sg:regulates sg:C_RegisterStage .
+sg:C_RegMlflowDb sg:constrains sg:C_Registry .
+sg:C_RegSupervisorReview sg:regulates sg:C_SupervisorReview .
+sg:C_RegSupervisorReview sg:constrains sg:C_ControlReport .
+
+# --- пространственные и количественные ---
+sg:C_EndoscopeCamera sg:locatedIn sg:C_SurgicalTower .
+sg:C_Laparoscope sg:locatedIn sg:C_SurgicalTower .
+sg:C_Laparoscope sg:locatedIn sg:C_OperatingField .
+sg:C_Gpu sg:locatedIn sg:C_Workstation .
+sg:C_MlopsContour sg:locatedIn sg:C_Workstation .
+sg:C_MetricCacheShare sg:greaterThan 0.0 .
+sg:C_MetricCacheShare sg:notLessThan 0.8 .
+sg:C_AttrMinDelta sg:notGreaterThan 1.0 .
+sg:C_MetricRunDuration sg:notGreaterThan 90.0 .
+
+# --- N-арные отношения через вершину-событие ---
+sg:C_RunEvent sg:uses sg:C_Clip .
+sg:C_RunEvent sg:uses sg:C_ExperimentConfig .
+sg:C_RunEvent sg:performedBy sg:C_Investigator .
+sg:C_RunEvent sg:creates sg:C_ModelVersion .
+sg:C_RUN_FULL sg:uses sg:C_VIDEO24_CLIP005 .
+sg:C_RUN_FULL sg:uses sg:C_CONFIG_FULL .
+sg:C_RUN_FULL sg:performedBy sg:C_Investigator .
+sg:C_RUN_FULL sg:creates sg:C_MODEL_V2 .
+sg:C_RUN_FULL sg:affects sg:C_MetricPSNR .
+
+sg:C_IncidentEvent sg:uses sg:C_StageManifest .
+sg:C_IncidentEvent sg:uses sg:C_ModelCard .
+sg:C_IncidentEvent sg:affects sg:C_MetricCacheShare .
+sg:C_IncidentEvent sg:isConditionOf sg:C_Caching .
+sg:C_INC_DVC_002 sg:uses sg:C_MODEL_V3 .
+sg:C_INC_DVC_002 sg:affects sg:C_MetricCacheShare .
+sg:C_INC_DVC_002 sg:isConditionOf sg:C_ModelPromotion .
