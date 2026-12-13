@@ -130,7 +130,10 @@ def render() -> None:
         data["edges"],
         height=470,
         physics=False,
+        hierarchical=True,
         show_edge_labels=True,
+        level_separation=90,
+        node_spacing=220,
         key="scene_graph",
     )
     st.caption(

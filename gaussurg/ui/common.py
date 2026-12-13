@@ -33,6 +33,17 @@ def store() -> KnowledgeStore:
 # ======================================================================
 # Графы
 # ======================================================================
+def _wrap_label(text: str, width: int = 16) -> str:
+    """Разбить длинную подпись на строки, чтобы текст не наезжал на соседей."""
+    import textwrap
+
+    words = textwrap.wrap(text, width=width, break_long_words=True)
+    if len(words) > 3:
+        words = words[:3]
+        words[-1] = words[-1].rstrip(" .,;:") + "…"
+    return "\n".join(words)
+
+
 def render_graph(
     nodes: list[dict],
     edges: list[dict],
@@ -42,101 +53,128 @@ def render_graph(
     hierarchical: bool = False,
     directed: bool = True,
     key: str = "graph",
-    spring_length: int = 420,
+    spring_length: int = 620,
     show_edge_labels: bool = False,
-    width: int = 1150,
+    width: int | None = None,
     level_separation: int = 220,
     node_spacing: int = 260,
 ) -> Any:
-    """Нарисовать граф и вернуть идентификатор выбранной вершины.
+    """Нарисовать граф во всю ширину колонки.
 
-    spring_length задаёт расстояние между вершинами (в пикселях): для больших
-    сетей его увеличивают, иначе подписи перекрываются и граф не читается.
+    Используется vis-network через pyvis с встроенным (не CDN) движком:
+    контейнер растягивается на 100% ширины колонки до панели «Что изменилось»,
+    подписи переносятся по словам, а расстояние между вершинами задаётся
+    параметром spring_length.
     """
-    from streamlit_agraph import Config, Edge, Node, agraph
+    import json
+
+    import streamlit.components.v1 as components
+    from pyvis.network import Network
 
     if not nodes:
         st.info("Нет вершин для отображения: измените фильтры.")
         return None
 
-    ag_nodes = [
-        Node(
-            id=node["id"],
-            label=node.get("label", node["id"]),
-            title=node.get("title", ""),
-            color=node.get("color") or "#97C2FC",
-            shape=node.get("shape", "dot"),
-            size=node.get("size", 14),
-        )
-        for node in nodes
-    ]
-    ag_edges = []
-    for edge in edges:
-        options: dict[str, Any] = {}
-        if edge.get("label"):
-            options["label"] = edge["label"]
-        if edge.get("color"):
-            options["color"] = edge["color"]
-        if edge.get("dashes"):
-            options["dashes"] = True
-        if edge.get("arrows"):
-            options["arrows"] = edge["arrows"]
-        ag_edges.append(Edge(source=edge["source"], target=edge["target"], **options))
-
-    # отталкивание и длина пружины: главные настройки читаемости vis-network
-    physics_options = {
-        "enabled": physics,
-        "solver": "barnesHut",
-        "barnesHut": {
-            "gravitationalConstant": -22000,
-            "centralGravity": 0.06,
-            "springLength": spring_length,
-            "springConstant": 0.012,
-            "damping": 0.15,
-            "avoidOverlap": 1.0,
-        },
-        "stabilization": {"enabled": True, "iterations": 900, "updateInterval": 25},
-        "minVelocity": 0.4,
-    }
-    config = Config(
-        height=height,
-        width=width,
-        directed=directed,
-        physics=physics_options,
-        hierarchical=hierarchical,
-        nodeHighlightBehavior=True,
-        highlightColor="#F7A7A6",
-        collapsible=False,
-        backgroundColor="#FFFFFF",
-        node={"labelProperty": "label"},
-        nodes={
-            "font": {
-                "size": 15,
-                "face": "DejaVu Sans",
-                "strokeWidth": 4,
-                "strokeColor": "#FFFFFF",
+    options: dict[str, Any] = {
+        "autoResize": True,
+        "physics": {
+            "enabled": physics and not hierarchical,
+            "solver": "barnesHut",
+            "barnesHut": {
+                "gravitationalConstant": -26000,
+                "centralGravity": 0.05,
+                "springLength": spring_length,
+                "springConstant": 0.01,
+                "damping": 0.16,
+                "avoidOverlap": 1.0,
             },
+            "stabilization": {"enabled": True, "iterations": 1200, "fit": True},
+            "minVelocity": 0.4,
+        },
+        "layout": {
+            "hierarchical": {
+                "enabled": hierarchical,
+                "direction": "UD",
+                "levelSeparation": level_separation,
+                "nodeSpacing": node_spacing,
+                "treeSpacing": max(node_spacing, 320),
+                "sortMethod": "directed",
+                "blockShifting": True,
+                "edgeMinimization": True,
+            }
+        },
+        "nodes": {
+            "shape": "box",
+            "margin": {"top": 10, "bottom": 10, "left": 14, "right": 14},
             "borderWidth": 1,
+            "font": {
+                "size": 13,
+                "face": "DejaVu Sans, Arial",
+                "strokeWidth": 0,
+                "align": "center",
+            },
+            "widthConstraint": {"maximum": 190},
+            "chosen": {"node": True},
         },
-        edges={
+        "edges": {
             "smooth": {"enabled": False},
-            "color": {"opacity": 0.5, "highlight": "#2F5FD0"},
+            "color": {"opacity": 0.45, "highlight": "#2F5FD0"},
             "width": 1,
+            "arrows": {"to": {"enabled": directed, "scaleFactor": 0.6}},
+            "font": {
+                "size": 11,
+                "face": "DejaVu Sans, Arial",
+                "color": "#2F3B4A",
+                "background": "rgba(255,255,255,0.85)",
+                "align": "middle",
+                "strokeWidth": 0,
+            },
         },
-        interaction={
+        "interaction": {
             "hover": True,
             "hoverConnectedEdges": True,
             "navigationButtons": True,
             "tooltipDelay": 120,
             "zoomView": True,
+            "dragView": True,
+            "dragNodes": True,
         },
-        link={"labelProperty": "label", "renderLabel": show_edge_labels},
-        levelSeparation=level_separation,
-        nodeSpacing=node_spacing,
-        treeSpacing=max(node_spacing, 300),
-        direction="UD",
+    }
+    if not show_edge_labels:
+        options["edges"]["font"]["size"] = 0
+
+    net = Network(
+        height=f"{height}px",
+        width="100%",
+        directed=directed,
+        bgcolor="#FFFFFF",
+        font_color="#1F2430",
+        cdn_resources="in_line",
     )
-    return agraph(ag_nodes, ag_edges, config)
+    net.set_options(json.dumps(options))
+    for node in nodes:
+        label = node.get("label", node["id"])
+        net.add_node(
+            node["id"],
+            label=_wrap_label(label),
+            title=node.get("title") or label,
+            color=node.get("color") or "#97C2FC",
+            shape=node.get("shape", "box"),
+            size=node.get("size", 16),
+            font={"size": 13, "face": "DejaVu Sans, Arial"},
+        )
+    for edge in edges:
+        net.add_edge(
+            edge["source"],
+            edge["target"],
+            label=edge.get("label", "") if show_edge_labels else "",
+            title=edge.get("label", ""),
+            color=edge.get("color", "#9AA4AF"),
+            dashes=bool(edge.get("dashes")),
+        )
+    html = net.generate_html()
+    components.html(html, height=height + 24, scrolling=False)
+    return None
 
 
 def concept_graph_data(
