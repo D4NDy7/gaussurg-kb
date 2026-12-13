@@ -105,3 +105,12 @@ def test_shacl_rejects_sparse_gaussian_field(app):
     assert not ok, "меньше 1000 примитивов должно отклоняться"
     assert any("1000" in message for message in messages)
     assert int(app.store.one(SG["FIELD-0114"], SG.gaussianCount)) == 420000
+
+def test_frame_graph_branch_is_compact(app):
+    full = app.frames.graph_data(include_instances=False)
+    branch = app.frames.graph_data(include_instances=False, root=SG.Stage)
+    assert branch["nodes"], "ветвь стадий не должна быть пустой"
+    assert len(branch["nodes"]) < len(full["nodes"])
+    labels = {node["label"] for node in branch["nodes"]}
+    assert "Подготовка кадров" in labels
+    assert "Версия модели" not in labels

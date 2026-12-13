@@ -282,42 +282,45 @@ def render() -> None:
 
     # ==================================================================
     with tabs[5]:
-        control_left, control_right, control_far = st.columns(3)
-        include_instances = control_far.checkbox(
-            "Показывать экземпляры",
+        branch_options = {
+            "Стадии контура": SG.Stage,
+            "Артефакты прогона": SG.Artifact,
+            "Модули системы": SG.SystemModule,
+            "Роли участников": SG.ParticipantRole,
+            "Физические устройства": SG.PhysicalDevice,
+            "Все классы": None,
+        }
+        control_left, control_mid, control_right = st.columns([2, 2, 1])
+        branch_label = control_left.selectbox(
+            "Ветвь AKO (чтобы граф не растягивался)",
+            list(branch_options),
+            key="frames_branch",
+        )
+        font_size = control_mid.slider(
+            "Размер подписей, pt", 12, 26, 15, 1, key="frames_font"
+        )
+        include_instances = control_right.checkbox(
+            "Экземпляры",
             value=False,
             key="frames_show_instances",
         )
-        data = frames.graph_data(include_instances=include_instances)
-        spacing = control_left.slider(
-            "Расстояние между фреймами, px", 250, 900, 660, 20, key="frames_spacing"
+        data = frames.graph_data(
+            include_instances=include_instances,
+            root=branch_options[branch_label],
         )
-        hierarchical = control_right.checkbox(
-            "Иерархическая раскладка (AKO сверху вниз)",
-            value=True,
-            key="frames_hier",
-        )
-        font_size = st.slider(
-            "Размер подписей, pt", 12, 30, 17, 1, key="frames_font"
-        )
-        zoom = st.slider(
-            "Масштаб (1.0 — подписи в полный размер)",
-            0.5,
-            2.5,
-            1.0,
-            0.1,
-            key="frames_zoom",
+        spacing = st.slider(
+            "Расстояние между фреймами, px", 120, 500, 220, 10,
+            key="frames_spacing",
         )
         node = render_graph(
             data["nodes"],
             data["edges"],
-            height=760,
+            height=720,
+            hierarchical=True,
             spring_length=spacing,
-            hierarchical=hierarchical,
             font_size=font_size,
-            zoom=zoom,
-            level_separation=300,
-            node_spacing=max(280, spacing // 2),
+            level_separation=170,
+            node_spacing=max(70, spacing // 2),
             key="frames_graph",
         )
         st.caption(

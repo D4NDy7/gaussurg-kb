@@ -682,8 +682,13 @@ class FrameModel:
     # ==================================================================
     # Визуализация сети фреймов
     # ==================================================================
-    def graph_data(self, include_instances: bool = True) -> dict:
+    def graph_data(
+        self, include_instances: bool = True, root: URIRef | None = None
+    ) -> dict:
         classes = self.frame_classes()
+        if root is not None:
+            allowed = {root} | set(self.descendants(root))
+            classes = [cls for cls in classes if cls.iri in allowed]
         nodes = [
             {
                 "id": cls.key,
@@ -711,8 +716,12 @@ class FrameModel:
                             "arrows": "to",
                         }
                     )
+        class_iris = {cls.iri for cls in classes}
         if include_instances:
             for instance in self.all_instances():
+                classes_of_instance = self.classes_of(instance)
+                if not (set(classes_of_instance) & class_iris):
+                    continue
                 key = str(instance).rsplit("#", 1)[-1]
                 nodes.append(
                     {
@@ -723,7 +732,7 @@ class FrameModel:
                         "color": "#F2E6FF",
                     }
                 )
-                for cls in self.classes_of(instance):
+                for cls in classes_of_instance:
                     if cls in class_keys:
                         edges.append(
                             {
@@ -735,8 +744,11 @@ class FrameModel:
                             }
                         )
         # связи-свойства между экземплярами
+        shown_ids = {node["id"] for node in nodes}
         for instance in self.all_instances():
             key = str(instance).rsplit("#", 1)[-1]
+            if key not in shown_ids:
+                continue
             for cls in self.classes_of(instance):
                 for slot in self.slots_of(cls):
                     if slot.kind != "object":
@@ -745,7 +757,7 @@ class FrameModel:
                         if not isinstance(target, URIRef):
                             continue
                         target_key = str(target).rsplit("#", 1)[-1]
-                        if any(n["id"] == target_key for n in nodes):
+                        if target_key in shown_ids:
                             edges.append(
                                 {
                                     "source": key,

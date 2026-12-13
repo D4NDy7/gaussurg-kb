@@ -58,7 +58,6 @@ def build_graph_html(
     node_spacing: int = 260,
     font_size: int = 17,
     fit: bool = True,
-    zoom: float = 1.0,
 ) -> str:
     """Собрать HTML с vis-network: ширина 100%, крупные подписи, перенос строк."""
     import json
@@ -169,19 +168,19 @@ def build_graph_html(
             dashes=bool(edge.get("dashes")),
         )
     html = net.generate_html()
-    # после стабилизации выставляем масштаб, чтобы подписи не уменьшались
-    # автоподгонкой всего графа в окно
-    script = f"""
+    # после стабилизации показываем граф в масштабе 1:1, иначе автоподгонка
+    # всего графа в окно делает подписи нечитаемыми
+    script = """
 <script>
-(function() {{
-  function applyZoom() {{
-    try {{ network.moveTo({{scale: {zoom}}}); }} catch (e) {{}}
-  }}
-  if (typeof network !== "undefined") {{
-    network.once("stabilizationIterationsDone", applyZoom);
-    setTimeout(applyZoom, 1500);
-  }}
-}})();
+(function() {
+  function applyScale() {
+    try { network.moveTo({scale: 1.0}); } catch (e) {}
+  }
+  if (typeof network !== "undefined") {
+    network.once("stabilizationIterationsDone", applyScale);
+    setTimeout(applyScale, 1500);
+  }
+})();
 </script>
 """
     return html.replace("</body>", script + "</body>")
@@ -202,7 +201,6 @@ def render_graph(
     node_spacing: int = 260,
     font_size: int = 17,
     fit: bool = True,
-    zoom: float = 1.0,
 ) -> Any:
     """Нарисовать граф во всю ширину колонки (до панели изменений)."""
     import streamlit.components.v1 as components
@@ -223,7 +221,6 @@ def render_graph(
         node_spacing=node_spacing,
         font_size=font_size,
         fit=fit,
-        zoom=zoom,
     )
     components.html(html, height=height + 24, scrolling=False)
     return None

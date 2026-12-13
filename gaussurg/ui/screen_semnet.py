@@ -85,14 +85,6 @@ def render() -> None:
         graph_height = graph_far.slider(
             "Высота графа, px", 420, 1000, 760, 10, key="sem_height"
         )
-        zoom = st.slider(
-            "Масштаб (1.0 — подписи в полный размер)",
-            0.5,
-            2.5,
-            1.0,
-            0.1,
-            key="sem_zoom",
-        )
         selected = render_graph(
             data["nodes"],
             data["edges"],
@@ -100,7 +92,6 @@ def render() -> None:
             spring_length=spacing,
             show_edge_labels=show_labels,
             font_size=font_size,
-            zoom=zoom,
             key="sem_graph",
         )
         st.caption(
