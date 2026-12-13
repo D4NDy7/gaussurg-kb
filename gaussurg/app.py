@@ -35,6 +35,10 @@ DERIVED_SLOTS = [
     SG.reportStatus,
     SG.runStatus,
     SG.cacheClass,
+    SG.fieldStatus,
+    SG.poseStatus,
+    SG.viewStatus,
+    SG.clinicalFit,
 ]
 
 

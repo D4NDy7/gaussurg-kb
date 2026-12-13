@@ -21,7 +21,8 @@ def test_bfs_finds_shorter_path_than_dfs(app):
     dfs = app.semnet.find_path(SG.C_Investigator, SG.C_ModelVersion, "dfs")
     assert bfs.found and dfs.found
     assert bfs.path[0] == "Исследователь"
-    assert len(bfs.visited) <= len(dfs.visited)
+    # поиск в ширину даёт кратчайший путь, порядок обхода у методов разный
+    assert len(bfs.path) <= len(dfs.path)
     assert bfs.visited != dfs.visited
 
 

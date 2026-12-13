@@ -200,7 +200,18 @@ class ScenarioRunner:
         if result.fired:
             result.log.append(f"сработали правила: {', '.join(result.fired)}")
         else:
-            result.log.append("применимых правил в сцене нет")
+            applicable_now = [
+                rule.rule_id
+                for rule in self.app.engine.rules_for_scope(scene)
+                if self.app.engine.applicable(rule)
+            ]
+            if applicable_now:
+                result.log.append(
+                    "условия правил уже выполнены ранее: "
+                    + ", ".join(applicable_now)
+                )
+            else:
+                result.log.append("применимых правил в сцене нет")
 
         # предусловие проверяется после пересчёта правил сцены: часть условий
         # заполняется демонами и продукциями этого же шага

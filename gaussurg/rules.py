@@ -361,6 +361,33 @@ class InferenceEngine:
                         "group": str(items[0][0].conflict_group or ""),
                     }
                 )
+                continue
+            # конфликт с уже лежащим в графе значением того же слота:
+            # правило собирается перезаписать вывод, сделанный раньше
+            subject_node, predicate_node = items[0][3], items[0][4]
+            new_value = items[0][2]
+            for existing in self.store.frames.objects(subject_node, predicate_node):
+                if self._key(existing) == new_value:
+                    continue
+                conflicts.append(
+                    {
+                        "subject": subject,
+                        "predicate": predicate,
+                        "subject_iri": str(subject_node),
+                        "predicate_iri": str(predicate_node),
+                        "rules": [rule.rule_id for rule, _, _, _, _ in items]
+                        + ["(выведено ранее)"],
+                        "values": {
+                            **{
+                                rule.rule_id: value
+                                for rule, _, value, _, _ in items
+                            },
+                            "(выведено ранее)": self._key(existing),
+                        },
+                        "group": str(items[0][0].conflict_group or ""),
+                        "overrides_existing": True,
+                    }
+                )
         return conflicts
 
     def _key(self, node: Node | None) -> str:
@@ -414,6 +441,7 @@ class InferenceEngine:
             if goal_check is not None and goal_check():
                 break
             candidates: list[tuple[Rule, dict[str, Node]]] = []
+            dominated: list[tuple[Rule, dict[str, Node]]] = []
             match_counts: dict[str, int] = {}
             for rule in rules:
                 bindings = self.applicable(rule)
@@ -431,6 +459,12 @@ class InferenceEngine:
                     if self._head_satisfied(rule, binding):
                         tried.add(signature)
                         continue
+                    if self._outranked(rule, binding):
+                        # правило уступает конкуренту с большим приоритетом:
+                        # в вывод не идёт, но конфликт показывается в трассе
+                        dominated.append((rule, binding))
+                        tried.add(signature)
+                        continue
                     candidates.append((rule, binding))
                     break
             # правила из другой сферы применения не участвуют
@@ -442,7 +476,7 @@ class InferenceEngine:
             if not candidates:
                 break
             candidates = self.order_candidates(candidates)
-            conflicts = self.detect_conflicts(candidates)
+            conflicts = self.detect_conflicts(candidates + dominated)
             winner = candidates[0][0].rule_id
             for conflict in conflicts:
                 policy = self.conflict_policy(
@@ -471,7 +505,39 @@ class InferenceEngine:
             tried.add(
                 (rule.rule_id, tuple(sorted((k, str(v)) for k, v in binding.items())))
             )
-            added, removed = self.store.apply_update("frames", rule.core, save=False)
+            # победитель конфликта единолично владеет слотом: прежнее значение
+            # того же слота снимается, чтобы в графе не осталось двух решений
+            winner_keys = {
+                (str(self._resolve(s, binding)), str(self._resolve(p, binding)))
+                for s, p, _ in rule.head
+                if self._resolve(s, binding) is not None
+                and self._resolve(p, binding) is not None
+            }
+            for conflict in conflicts:
+                if rule.rule_id not in conflict["rules"]:
+                    continue
+                if (conflict["subject_iri"], conflict["predicate_iri"]) not in winner_keys:
+                    continue
+                subject_node = URIRef(conflict["subject_iri"])
+                predicate_node = URIRef(conflict["predicate_iri"])
+                for _, _, obj in rule.head:
+                    value = self._resolve(obj, binding) if obj[0] == "var" else obj[1]
+                    if value is None:
+                        continue
+                    if str(self._resolve(
+                        next(s for s, p, o in rule.head if o is obj), binding
+                    )) != conflict["subject_iri"]:
+                        continue
+                    for existing in list(
+                        self.store.frames.objects(subject_node, predicate_node)
+                    ):
+                        if existing != value:
+                            self.store.frames.remove(
+                                (subject_node, predicate_node, existing)
+                            )
+            added, removed = self.store.apply_update(
+                "frames", self._restricted_core(rule, binding)[0], save=False
+            )
             key = rule.rule_id
             fired.append(key)
             for triple in added:
@@ -542,6 +608,42 @@ class InferenceEngine:
             recommendations=recommendations,
         )
 
+    def _outranked(self, rule: Rule, binding: dict[str, Node]) -> bool:
+        """Правило уступает конкуренту из той же группы конфликта.
+
+        Проверка идёт по графу, а не по истории прогона: если конкурент с
+        большим приоритетом применим к тому же фрейму и пишет другое значение
+        того же слота, уступающее правило не перезаписывает принятое решение.
+        """
+        if rule.conflict_group is None or not rule.head:
+            return False
+        predicates = {str(p[1]) for _, p, _ in rule.head if p[0] != "var"}
+        objects = {str(o[1]) for _, _, o in rule.head if o[0] != "var"}
+        if not predicates:
+            return False
+        head_subject = rule.head[0][0]
+        subject = binding.get(head_subject[1]) if head_subject[0] == "var" else head_subject[1]
+        if subject is None:
+            return False
+        for other in self.rules():
+            if other.iri == rule.iri or other.conflict_group != rule.conflict_group:
+                continue
+            if other.priority <= rule.priority:
+                continue
+            other_predicates = {
+                str(p[1]) for _, p, _ in other.head if p[0] != "var"
+            }
+            other_objects = {str(o[1]) for _, _, o in other.head if o[0] != "var"}
+            if not (predicates & other_predicates):
+                continue
+            if other_objects and other_objects == objects:
+                continue
+            other_subject = other.head[0][0]
+            for row in self.applicable(other):
+                if other_subject[0] != "var" or row.get(other_subject[1]) == subject:
+                    return True
+        return False
+
     def _head_satisfied(self, rule: Rule, binding: dict[str, Node]) -> bool:
         """Все триплеты заключения уже есть в графе — правило ничего не добавит."""
         if not rule.head:
@@ -577,6 +679,32 @@ class InferenceEngine:
                 continue
             keys.add((str(subject), str(predicate)))
         return keys
+
+    def _restricted_core(
+        self, rule: Rule, binding: dict[str, Node]
+    ) -> tuple[str, dict[str, Node]]:
+        """Ограничить ядро выбранной подстановкой.
+
+        SPARQL Update исполняет INSERT для всех совпадений WHERE. Для правил
+        группы конфликта это дало бы решения сразу по нескольким фреймам,
+        поэтому в WHERE добавляется VALUES с конкретным субъектом.
+        """
+        if rule.conflict_group is None or not rule.head:
+            return rule.core, binding
+        head_subject = rule.head[0][0]
+        if head_subject[0] != "var":
+            return rule.core, binding
+        subject = binding.get(head_subject[1])
+        if subject is None:
+            return rule.core, binding
+        text = rule.core.rstrip()
+        if not text.endswith("}"):
+            return rule.core, binding
+        body = text[:-1]
+        if "WHERE" not in body.upper():
+            return rule.core, binding
+        restricted = f"{body}  VALUES ?{head_subject[1]} {{ <{subject}> }}\n}}"
+        return restricted, binding
 
     def _post_action(self, rule: Rule) -> bool:
         if not rule.post_action or self.app is None:

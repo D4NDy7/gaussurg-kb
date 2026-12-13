@@ -267,3 +267,81 @@ sg:RunInstanceShape a sh:NodeShape ;
         sh:maxInclusive 1 ;
         sh:message "Доля кэшированных стадий задаётся числом от 0 до 1"@ru
     ] .
+
+# =====================================================================
+#  ФОРМЫ SHACL ДЛЯ МЕТОДА РЕКОНСТРУКЦИИ
+# =====================================================================
+sg:GaussianFieldShape a sh:NodeShape ;
+    rdfs:label "Форма модели поля гауссиан"@ru ;
+    sh:targetClass sg:GaussianFieldAsset ;
+    sh:property [
+        sh:path sg:gaussianCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1000 ;
+        sh:maxInclusive 2000000 ;
+        sh:minCount 1 ;
+        sh:message "Число гауссовых примитивов должно быть от 1000 до 2 000 000"@ru
+    ] ;
+    sh:property [
+        sh:path sg:densifyThreshold ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 0.01 ;
+        sh:message "Порог денсификации лежит в диапазоне 0-0.01"@ru
+    ] .
+
+sg:RenderViewShape a sh:NodeShape ;
+    rdfs:label "Форма синтезированного ракурса"@ru ;
+    sh:targetClass sg:RenderViewAsset ;
+    sh:property [
+        sh:path sg:viewPsnr ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 5 ;
+        sh:maxInclusive 60 ;
+        sh:message "PSNR ракурса измеряется в диапазоне 5-60 дБ"@ru
+    ] ;
+    sh:property [
+        sh:path sg:viewAngleDeg ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 180 ;
+        sh:message "Угол ракурса задаётся от 0 до 180 градусов"@ru
+    ] .
+
+sg:PoseInitializerShape a sh:NodeShape ;
+    rdfs:label "Форма модуля инициализации поз"@ru ;
+    sh:targetClass sg:PoseInitializerModule ;
+    sh:property [
+        sh:path sg:poseDriftDeg ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 10 ;
+        sh:message "Дрейф позы измеряется в диапазоне 0-10 градусов"@ru
+    ] .
+
+sg:RenderModuleShape a sh:NodeShape ;
+    rdfs:label "Форма рендерера"@ru ;
+    sh:targetClass sg:RenderModule ;
+    sh:property [
+        sh:path sg:renderFps ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 120 ;
+        sh:message "Скорость рендера должна быть от 1 до 120 кадров в секунду"@ru
+    ] .
+
+sg:TrainingCaseShape a sh:NodeShape ;
+    rdfs:label "Форма учебного кейса"@ru ;
+    sh:targetClass sg:TrainingCaseAsset ;
+    sh:property [
+        sh:path sg:acceptedViews ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 50 ;
+        sh:message "Число принятых ракурсов задаётся целым числом от 0 до 50"@ru
+    ] ;
+    sh:property [
+        sh:path sg:surgeonApproved ;
+        sh:datatype xsd:boolean ;
+        sh:message "Признак приёмки хирургом задаётся логическим значением"@ru
+    ] .

@@ -6,8 +6,11 @@ from rdflib import Literal, URIRef
 from gaussurg.config import SG
 
 
-def _scenario(app):
-    return app.scenario.scenarios()[0]
+def _scenario(app, label: str = "Сквозной прогон эксперимента"):
+    for scenario in app.scenario.scenarios():
+        if app.store.label(scenario) == label:
+            return scenario
+    raise AssertionError(f"сценарий «{label}» не найден")
 
 
 def test_scenario_has_required_scenes(app):
@@ -88,3 +91,42 @@ def test_precondition_is_evaluated(app):
     assert app.scenario.precondition(scene) is True
     app.set_slot(SG["MODEL-v2"], SG.promoted, "false")
     assert app.scenario.precondition(scene) is False
+
+def test_clinical_scenario_branches_and_dialog(app):
+    scenario = _scenario(app, "Реконструкция и клиническая приёмка кейса")
+    app.reset_derived()
+    run = app.scenario.start(scenario)
+    labels: list[str] = []
+    asked = False
+    for _ in range(20):
+        result = app.scenario.step(run)
+        labels.append(result.scene_label)
+        if result.question is not None:
+            asked = True
+            result = app.scenario.answer(run, "true")
+        if result.finished:
+            break
+    assert asked, "сцена приёмки должна задать вопрос хирургу"
+    assert len(labels) >= 6
+    assert app.store.one(SG["CASE-114"], SG.surgeonApproved) is not None
+    assert app.store.one(SG["CASE-114"], SG.clinicalFit) == SG.FitForReview
+    assert app.store.one(SG["VIEW-01"], SG.viewStatus) == SG.ViewAccepted
+
+
+def test_clinical_conflict_prefers_depth_error(app):
+    # ошибка глубины 2.6 мм при двух принятых ракурсах: R32 и R33 конфликтуют
+    app.set_slot(SG["EVAL-FULL"], SG.depthErrorMm, "2.6")
+    app.reset_derived()
+    result = app.engine.run_forward(trace_name="clinical_conflict")
+    conflicts = [
+        cycle
+        for cycle in result.cycles
+        for conflict in cycle.conflicts
+        if conflict["predicate"] == "clinicalFit"
+    ]
+    assert conflicts, "R32 и R33 должны конфликтовать по клинической пригодности"
+    values = {
+        app.store.label(v)
+        for v in app.store.frames.objects(SG["CASE-114"], SG.clinicalFit)
+    }
+    assert values == {"кейс не пригоден"}

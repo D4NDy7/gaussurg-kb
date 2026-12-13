@@ -4,6 +4,15 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+sg:CASE-114 a sg:TrainingCaseAsset ;
+    rdfs:label "Учебный кейс операции № 114"@ru ;
+    sg:acceptedViews 2 ;
+    sg:artifactPath "cases/CASE-114" ;
+    sg:created "2026-11-04" ;
+    sg:lastModifiedAt "2026-12-13 17:40:11" ;
+    sg:lastModifiedBy "пользователь" ;
+    sg:semanticConcept sg:C_CASE_114 .
+
 sg:CHAMPION a sg:ChampionAlias ;
     rdfs:label "Алиас champion"@ru ;
     sg:aliasPsnr 21.5421 ;
@@ -62,6 +71,13 @@ sg:ControlModelModule a owl:Class ;
     sg:semanticConcept sg:C_ControlModel ;
     rdfs:subClassOf sg:MlopsContour .
 
+sg:DENS-0114 a sg:DensifierModule ;
+    rdfs:label "Денсификация операции № 114"@ru ;
+    sg:created "2026-11-03" ;
+    sg:densifyEvery 100 ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:pruneThreshold 0.01 .
+
 sg:DVC-LOCK a sg:ManifestArtifact ;
     rdfs:label "dvc.lock шести стадий"@ru ;
     sg:artifactFingerprint "6-stages" ;
@@ -105,6 +121,23 @@ sg:EventLogArtifact a owl:Class ;
     sg:semanticConcept sg:C_Document ;
     rdfs:subClassOf sg:Artifact .
 
+sg:FIELD-0114 a sg:GaussianFieldAsset ;
+    rdfs:label "Поле гауссиан операции № 114"@ru ;
+    sg:artifactPath "model/chkpnt30000.pth" ;
+    sg:created "2026-11-03" ;
+    sg:densifyThreshold 0.0002 ;
+    sg:gaussianCount 420000 ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:FieldDense a sg:StatusValue ;
+    rdfs:label "плотность достаточна"@ru .
+
+sg:FieldSparse a sg:StatusValue ;
+    rdfs:label "поле разреженное"@ru .
+
+sg:FitForReview a sg:StatusValue ;
+    rdfs:label "кейс пригоден для разбора"@ru .
+
 sg:Frame a owl:Class ;
     rdfs:label "Фрейм"@ru ;
     skos:definition "Единица представления знаний: прототип, экземпляр, ситуация или сценарий."@ru .
@@ -119,6 +152,12 @@ sg:GPU-01 a sg:GpuNode ;
     rdfs:label "GPU CUDA 12.4"@ru ;
     sg:created "2026-10-05" ;
     sg:lastModifiedBy "Недорезов П.И." .
+
+sg:GaussianFieldModule a owl:Class ;
+    rdfs:label "Модуль поля гауссовых примитивов"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ModGaussianField ;
+    rdfs:subClassOf sg:MethodModule .
 
 sg:Laparoscope a owl:Class ;
     rdfs:label "Лапароскоп"@ru ;
@@ -180,6 +219,22 @@ sg:MlflowConnector a owl:Class ;
     sg:semanticConcept sg:C_ExtMlflow ;
     rdfs:subClassOf sg:SystemModule .
 
+sg:NotFit a sg:StatusValue ;
+    rdfs:label "кейс не пригоден"@ru .
+
+sg:POSE-0114 a sg:PoseInitializerModule ;
+    rdfs:label "Pose-free инициализация операции № 114"@ru ;
+    sg:created "2026-11-03" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:poseDriftDeg 0.8 ;
+    sg:poseInitMethod "pose-free" .
+
+sg:PoseDriftHigh a sg:StatusValue ;
+    rdfs:label "дрейф позы велик"@ru .
+
+sg:PoseStable a sg:StatusValue ;
+    rdfs:label "поза устойчива"@ru .
+
 sg:PrefectConnector a owl:Class ;
     rdfs:label "Связь с Prefect"@ru ;
     sg:frameKind "object" ;
@@ -218,6 +273,32 @@ sg:REPORT-CONTROL a sg:ControlReportArtifact ;
     sg:created "2026-10-11" ;
     sg:lastModifiedBy "Недорезов П.И." .
 
+sg:RUN-2fb246 a sg:ScenarioRun ;
+    rdfs:label "Прогон сценария «Реконструкция и клиническая приёмка кейса»"@ru ;
+    sg:created "2026-12-13" ;
+    sg:currentScene sg:SCN-CEND ;
+    sg:lastModifiedBy "оператор" ;
+    sg:lastRule sg:R32 ;
+    sg:runScenario sg:SC-ClinicalReview ;
+    sg:runStartedAt "17:40:11" ;
+    sg:runState "finished" ;
+    sg:sceneLog "[17:40:11] Сцена 1 «Приём модели поля гауссиан» | предусловие: выполнено | применимых правил в сцене нет | переход в «Проверка плотности поля» задан слотом «следующая сцена» | действие: Получить обученную модель поля операции № 114 и проверить, что примитивы есть."@ru,
+        "[17:40:11] Сцена 2 «Проверка плотности поля» | предусловие: выполнено | применимых правил в сцене нет | переход в «Проверка позы камеры» задан слотом «следующая сцена» | действие: Сверить число гауссиан с нормативом и решить, хватает ли плотности для синтеза."@ru,
+        "[17:40:11] Сцена 3 «Проверка позы камеры» | предусловие: выполнено | применимых правил в сцене нет | переход в «Синтез новых ракурсов» задан слотом «следующая сцена» | действие: Проверить дрейф pose-free инициализации относительно опорной траектории."@ru,
+        "[17:40:11] Сцена 4 «Синтез новых ракурсов» | предусловие: выполнено | применимых правил в сцене нет | переход в «Клиническая приёмка кейса» задан слотом «следующая сцена» | действие: Рендерер строит ракурсы под новыми углами; каждый ракурс проверяется по PSNR."@ru,
+        "[17:40:11] Сцена 5 «Клиническая приёмка кейса» | предусловие: выполнено | применимых правил в сцене нет | переход в «Приёмка хирурга и публикация кейса» выбрало правило R32 (условие выполнено) | действие: Хирург-эксперт оценивает ракурсы и ошибку глубины, затем выносится решение о пригодности."@ru,
+        "[17:40:11] Сцена 6 «Приёмка хирурга и публикация кейса» | предусловие: выполнено | применимых правил в сцене нет | переход в «Кейс передан в обучение» задан слотом «следующая сцена» | действие: Зафиксировать согласие хирурга и передать кейс в методическое хранилище."@ru,
+        "[17:40:11] Сцена 6 «Приёмка хирурга и публикация кейса» | предусловие: не выполнено"@ru,
+        "[17:40:11] Сцена 7 «Кейс передан в обучение» | предусловие: не выполнено | применимых правил в сцене нет | сценарий завершён"@ru ;
+    sg:stepCount 8 ;
+    sg:visitedScene sg:SCN-C1,
+        sg:SCN-C2,
+        sg:SCN-C3,
+        sg:SCN-C4,
+        sg:SCN-C5,
+        sg:SCN-C6,
+        sg:SCN-CEND .
+
 sg:RUN-FULL-01 a sg:RunInstance ;
     rdfs:label "Прогон полного профиля"@ru ;
     sg:created "2026-10-09" ;
@@ -236,6 +317,12 @@ sg:RegistryModule a owl:Class ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_Registry ;
     rdfs:subClassOf sg:MlopsContour .
+
+sg:Render-v1 a sg:RenderModule ;
+    rdfs:label "Рендерер Render-v1"@ru ;
+    sg:created "2026-11-03" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:renderFps 12.5 .
 
 sg:ReportApproved a sg:StatusValue ;
     rdfs:label "отчёт утверждён"@ru .
@@ -260,6 +347,11 @@ sg:SIT-CacheLost a sg:Situation ;
     sg:atypical false ;
     skos:definition "Запись в каталог выхода чужой стадии инвалидировала кэш, и обучение пошло заново."@ru .
 
+sg:SIT-FieldSparse a sg:Situation ;
+    rdfs:label "Поле гауссиан слишком разреженное"@ru ;
+    sg:atypical true ;
+    skos:definition "Меньше 50 тысяч примитивов: ракурсы получаются рваными."@ru .
+
 sg:SIT-InsufficientFrames a sg:Situation ;
     rdfs:label "Недостаточно кадров"@ru ;
     sg:atypical true ;
@@ -279,6 +371,11 @@ sg:SIT-ReadyToTrain a sg:Situation ;
     rdfs:label "Данные готовы к обучению"@ru ;
     sg:atypical false ;
     skos:definition "Контракт SCARED выполнен, потоков ровно на один меньше числа кадров."@ru .
+
+sg:SIT-ViewRejected a sg:Situation ;
+    rdfs:label "Рендер отбракован по PSNR"@ru ;
+    sg:atypical true ;
+    skos:definition "Синтезированный ракурс ниже порога качества и не входит в кейс."@ru .
 
 sg:StageRunnerModule a owl:Class ;
     rdfs:label "Модуль стадий"@ru ;
@@ -356,10 +453,37 @@ sg:U-SUP-01 a sg:SupervisorRole ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:team "Кафедра ИУ12" .
 
+sg:VIEW-01 a sg:RenderViewAsset ;
+    rdfs:label "Ракурс VIEW-01"@ru ;
+    sg:created "2026-11-04" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_VIEW_01 ;
+    sg:viewAngleDeg 15.0 ;
+    sg:viewPsnr 20.9 .
+
+sg:VIEW-02 a sg:RenderViewAsset ;
+    rdfs:label "Ракурс VIEW-02"@ru ;
+    sg:created "2026-11-04" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:viewAngleDeg 30.0 ;
+    sg:viewPsnr 19.4 .
+
+sg:ViewAccepted a sg:StatusValue ;
+    rdfs:label "ракурс принят"@ru .
+
+sg:ViewRejected a sg:StatusValue ;
+    rdfs:label "ракурс отбракован"@ru .
+
 sg:WORKSTATION-01 a sg:Workstation ;
     rdfs:label "Рабочая станция исследователя"@ru ;
     sg:created "2026-10-05" ;
     sg:lastModifiedBy "Недорезов П.И." .
+
+sg:acceptedViews a owl:DatatypeProperty ;
+    rdfs:label "Принятых ракурсов"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:TrainingCaseAsset ;
+    rdfs:range xsd:integer .
 
 sg:aliasPsnr a owl:DatatypeProperty ;
     rdfs:label "PSNR чемпиона"@ru ;
@@ -436,6 +560,12 @@ sg:checkpointCount a owl:DatatypeProperty ;
     rdfs:domain sg:TrainStage ;
     rdfs:range xsd:integer .
 
+sg:clinicalFit a owl:ObjectProperty ;
+    rdfs:label "Клиническая пригодность"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:TrainingCaseAsset ;
+    rdfs:range sg:StatusValue .
+
 sg:clipFrames a owl:DatatypeProperty ;
     rdfs:label "Кадров в клипе"@ru ;
     sg:inheritance "U" ;
@@ -482,6 +612,29 @@ sg:dataId a owl:DatatypeProperty ;
 sg:defaultValue a owl:DatatypeProperty ;
     rdfs:label "значение по умолчанию"@ru .
 
+sg:densifyEvery a owl:DatatypeProperty ;
+    rdfs:label "Шаг денсификации"@ru ;
+    sg:defaultValue 100 ;
+    sg:inheritance "O" ;
+    sg:unit "итер" ;
+    rdfs:domain sg:DensifierModule ;
+    rdfs:range xsd:integer .
+
+sg:densifyThreshold a owl:DatatypeProperty ;
+    rdfs:label "Порог денсификации"@ru ;
+    sg:defaultValue 0.0002 ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:GaussianFieldAsset ;
+    rdfs:range xsd:decimal .
+
+sg:depthErrorMm a owl:DatatypeProperty ;
+    rdfs:label "Ошибка глубины"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "run_inference" ;
+    sg:unit "мм" ;
+    rdfs:domain sg:EvaluateStage ;
+    rdfs:range xsd:decimal .
+
 sg:depthMaps a owl:DatatypeProperty ;
     rdfs:label "Карт глубины"@ru ;
     sg:inheritance "U" ;
@@ -517,6 +670,12 @@ sg:expectedRecoveryS a owl:DatatypeProperty ;
     sg:unit "с" ;
     rdfs:domain sg:Artifact ;
     rdfs:range xsd:decimal .
+
+sg:fieldStatus a owl:ObjectProperty ;
+    rdfs:label "Статус плотности поля"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:GaussianFieldAsset ;
+    rdfs:range sg:StatusValue .
 
 sg:finalLpips a owl:DatatypeProperty ;
     rdfs:label "Финальный LPIPS"@ru ;
@@ -582,6 +741,14 @@ sg:fullName a owl:DatatypeProperty ;
     sg:inheritance "U" ;
     rdfs:domain sg:ParticipantRole ;
     rdfs:range xsd:string .
+
+sg:gaussianCount a owl:DatatypeProperty ;
+    rdfs:label "Число гауссовых примитивов"@ru ;
+    sg:inheritance "R" ;
+    sg:onAdded "run_inference" ;
+    sg:slotNote "указатель R: наследуется диапазон 1000-2000000"@ru ;
+    rdfs:domain sg:GaussianFieldAsset ;
+    rdfs:range xsd:integer .
 
 sg:gridWarning a owl:DatatypeProperty ;
     rdfs:label "Предупреждение сетки оценки"@ru ;
@@ -705,6 +872,26 @@ sg:pointsCount a owl:DatatypeProperty ;
     rdfs:domain sg:MetricsArtifact ;
     rdfs:range xsd:integer .
 
+sg:poseDriftDeg a owl:DatatypeProperty ;
+    rdfs:label "Дрейф позы"@ru ;
+    sg:inheritance "U" ;
+    sg:unit "град" ;
+    rdfs:domain sg:PoseInitializerModule ;
+    rdfs:range xsd:decimal .
+
+sg:poseInitMethod a owl:DatatypeProperty ;
+    rdfs:label "Метод инициализации поз"@ru ;
+    sg:defaultValue "pose-free" ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:PoseInitializerModule ;
+    rdfs:range xsd:string .
+
+sg:poseStatus a owl:ObjectProperty ;
+    rdfs:label "Статус позы"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:PoseInitializerModule ;
+    rdfs:range sg:StatusValue .
+
 sg:previousStage a owl:ObjectProperty ;
     rdfs:label "Предыдущая стадия"@ru ;
     sg:inheritance "S" ;
@@ -737,6 +924,20 @@ sg:promotionReason a owl:DatatypeProperty ;
     sg:inheritance "U" ;
     rdfs:domain sg:ModelVersion ;
     rdfs:range xsd:string .
+
+sg:pruneThreshold a owl:DatatypeProperty ;
+    rdfs:label "Порог прунинга"@ru ;
+    sg:defaultValue 0.01 ;
+    sg:inheritance "O" ;
+    rdfs:domain sg:DensifierModule ;
+    rdfs:range xsd:decimal .
+
+sg:renderFps a owl:DatatypeProperty ;
+    rdfs:label "Скорость рендера"@ru ;
+    sg:inheritance "U" ;
+    sg:unit "кадр/с" ;
+    rdfs:domain sg:RenderModule ;
+    rdfs:range xsd:decimal .
 
 sg:reportStatus a owl:ObjectProperty ;
     rdfs:label "Статус отчёта"@ru ;
@@ -828,6 +1029,12 @@ sg:supervisorApproved a owl:DatatypeProperty ;
     rdfs:domain sg:ModelVersion ;
     rdfs:range xsd:boolean .
 
+sg:surgeonApproved a owl:DatatypeProperty ;
+    rdfs:label "Принято хирургом"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:TrainingCaseAsset ;
+    rdfs:range xsd:boolean .
+
 sg:team a owl:DatatypeProperty ;
     rdfs:label "Подразделение"@ru ;
     sg:defaultValue "ИУ12-31М" ;
@@ -850,6 +1057,27 @@ sg:versionNumber a owl:DatatypeProperty ;
     sg:inheritance "U" ;
     rdfs:domain sg:ModelVersion ;
     rdfs:range xsd:integer .
+
+sg:viewAngleDeg a owl:DatatypeProperty ;
+    rdfs:label "Угол ракурса"@ru ;
+    sg:inheritance "U" ;
+    sg:unit "град" ;
+    rdfs:domain sg:RenderViewAsset ;
+    rdfs:range xsd:decimal .
+
+sg:viewPsnr a owl:DatatypeProperty ;
+    rdfs:label "PSNR ракурса"@ru ;
+    sg:inheritance "U" ;
+    sg:onAdded "run_inference" ;
+    sg:unit "дБ" ;
+    rdfs:domain sg:RenderViewAsset ;
+    rdfs:range xsd:decimal .
+
+sg:viewStatus a owl:ObjectProperty ;
+    rdfs:label "Статус ракурса"@ru ;
+    sg:inheritance "U" ;
+    rdfs:domain sg:RenderViewAsset ;
+    rdfs:range sg:StatusValue .
 
 sg:CONV-FULL a sg:ConvertStage ;
     rdfs:label "convert полного профиля"@ru ;
@@ -925,6 +1153,7 @@ sg:DevOpsRole a owl:Class ;
 sg:EVAL-FULL a sg:EvaluateStage ;
     rdfs:label "evaluate полного профиля"@ru ;
     sg:created "2026-10-09" ;
+    sg:depthErrorMm 1.7 ;
     sg:evalInterval 5000 ;
     sg:finalLpips 0.3246 ;
     sg:finalPsnr 21.5421 ;
@@ -1073,6 +1302,12 @@ sg:MetricsArtifact a owl:Class ;
     sg:semanticConcept sg:C_MetricsJson ;
     rdfs:subClassOf sg:Artifact .
 
+sg:RenderModule a owl:Class ;
+    rdfs:label "Рендерер гауссовой сцены"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ModRenderer ;
+    rdfs:subClassOf sg:MethodModule .
+
 sg:RunInstance a owl:Class ;
     rdfs:label "Прогон эксперимента"@ru ;
     sg:frameKind "object" ;
@@ -1090,6 +1325,12 @@ sg:ChampionAlias a owl:Class ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_ChampionAlias ;
     rdfs:subClassOf sg:Artifact .
+
+sg:DensifierModule a owl:Class ;
+    rdfs:label "Модуль денсификации и прунинга"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ModDensifier ;
+    rdfs:subClassOf sg:MethodModule .
 
 sg:ClipArtifact a owl:Class ;
     rdfs:label "Клип операции"@ru ;
@@ -1112,23 +1353,48 @@ sg:DepthStage a owl:Class ;
     sg:semanticConcept sg:C_DepthStage ;
     rdfs:subClassOf sg:DataStage .
 
+sg:GaussianFieldAsset a owl:Class ;
+    rdfs:label "Модель поля гауссовых примитивов"@ru ;
+    sg:created "2026-11-02" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_GaussianModel ;
+    rdfs:subClassOf sg:Artifact .
+
+sg:MethodModule a owl:Class ;
+    rdfs:label "Модуль метода реконструкции"@ru ;
+    sg:created "2026-11-02" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_MethodComponent ;
+    rdfs:subClassOf sg:SystemModule .
+
+sg:PoseInitializerModule a owl:Class ;
+    rdfs:label "Модуль pose-free инициализации"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_ModPoseInit ;
+    rdfs:subClassOf sg:MethodModule .
+
+sg:TrainingCaseAsset a owl:Class ;
+    rdfs:label "Учебный кейс операции"@ru ;
+    sg:created "2026-11-02" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_TrainingCase ;
+    rdfs:subClassOf sg:Artifact .
+
 sg:PhysicalDevice a owl:Class ;
     rdfs:label "Физическое устройство"@ru ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_Equipment .
 
-sg:Situation a owl:Class ;
-    rdfs:label "Ситуация"@ru ;
-    sg:frameKind "situation" ;
-    sg:semanticConcept sg:C_ActionState ;
-    skos:definition "Типовое состояние, в котором контур или исследователь принимает решение."@ru .
-
-sg:SystemModule a owl:Class ;
-    rdfs:label "Модуль системы"@ru ;
-    sg:created "2026-10-06" ;
+sg:RenderViewAsset a owl:Class ;
+    rdfs:label "Синтезированный ракурс"@ru ;
+    sg:created "2026-11-02" ;
     sg:frameKind "object" ;
     sg:lastModifiedBy "Недорезов П.И." ;
-    sg:semanticConcept sg:C_System .
+    sg:semanticConcept sg:C_RenderFrame ;
+    rdfs:subClassOf sg:Artifact .
 
 sg:MlopsContour a owl:Class ;
     rdfs:label "MLOps-контур"@ru ;
@@ -1152,6 +1418,13 @@ sg:RegisterStage a owl:Class ;
     sg:semanticConcept sg:C_RegisterStage ;
     rdfs:subClassOf sg:MetaStage .
 
+sg:SystemModule a owl:Class ;
+    rdfs:label "Модуль системы"@ru ;
+    sg:created "2026-10-06" ;
+    sg:frameKind "object" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    sg:semanticConcept sg:C_System .
+
 sg:ConvertStage a owl:Class ;
     rdfs:label "Конвертация в SCARED-раскладку"@ru ;
     sg:created "2026-10-06" ;
@@ -1166,6 +1439,12 @@ sg:ParticipantRole a owl:Class ;
     sg:frameKind "role" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:semanticConcept sg:C_Participant .
+
+sg:Situation a owl:Class ;
+    rdfs:label "Ситуация"@ru ;
+    sg:frameKind "situation" ;
+    sg:semanticConcept sg:C_ActionState ;
+    skos:definition "Типовое состояние, в котором контур или исследователь принимает решение."@ru .
 
 sg:TrainStage a owl:Class ;
     rdfs:label "Обучение Free-SurGS"@ru ;
@@ -1198,9 +1477,6 @@ sg:Stage a owl:Class ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:semanticConcept sg:C_StageProcess .
 
-sg:StatusValue a owl:Class ;
-    rdfs:label "Статусное значение"@ru .
-
 sg:Artifact a owl:Class ;
     rdfs:label "Артефакт прогона"@ru ;
     sg:cacheHitEstimate 1.163e+02 ;
@@ -1209,4 +1485,7 @@ sg:Artifact a owl:Class ;
     sg:frameKind "object" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:semanticConcept sg:C_InformationArtifact .
+
+sg:StatusValue a owl:Class ;
+    rdfs:label "Статусное значение"@ru .
 

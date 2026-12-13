@@ -228,3 +228,125 @@ sg:SCN-F5 a sg:Scene ;
     sg:resultText "Обучение прервано, метрики не считаются."@ru ;
     sg:created "2026-10-12" ;
     sg:lastModifiedBy "Недорезов П.И." .
+
+# =====================================================================
+#  СЦЕНАРИЙ 2: РЕКОНСТРУКЦИЯ И КЛИНИЧЕСКАЯ ПРИЁМКА КЕЙСА
+# =====================================================================
+sg:SC-ClinicalReview a sg:Scenario ;
+    rdfs:label "Реконструкция и клиническая приёмка кейса"@ru ;
+    sg:frameKind "scenario" ;
+    sg:semanticConcept sg:C_ClinicalReview ;
+    sg:firstScene sg:SCN-C1 ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." ;
+    skos:definition "От обученной модели поля гауссиан до учебного кейса, принятого хирургом."@ru .
+
+sg:SCN-C1 a sg:Scene ;
+    rdfs:label "Приём модели поля гауссиан"@ru ;
+    sg:sceneNumber 1 ;
+    sg:actionText "Получить обученную модель поля операции № 114 и проверить, что примитивы есть."@ru ;
+    sg:preconditionQuery """ASK { sg:FIELD-0114 sg:gaussianCount ?g . FILTER (?g > 0) }""" ;
+    sg:nextScene sg:SCN-C2 ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-C2 a sg:Scene ;
+    rdfs:label "Проверка плотности поля"@ru ;
+    sg:sceneNumber 2 ;
+    sg:actionText "Сверить число гауссиан с нормативом и решить, хватает ли плотности для синтеза."@ru ;
+    sg:preconditionQuery """ASK { sg:FIELD-0114 sg:fieldStatus sg:FieldDense }""" ;
+    sg:nextScene sg:SCN-C3 ;
+    sg:transition [ sg:byRule sg:R27 ; sg:toScene sg:SCN-CF1 ] ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-C3 a sg:Scene ;
+    rdfs:label "Проверка позы камеры"@ru ;
+    sg:sceneNumber 3 ;
+    sg:actionText "Проверить дрейф pose-free инициализации относительно опорной траектории."@ru ;
+    sg:preconditionQuery """ASK { sg:POSE-0114 sg:poseStatus sg:PoseStable }""" ;
+    sg:nextScene sg:SCN-C4 ;
+    sg:transition [ sg:byRule sg:R28 ; sg:toScene sg:SCN-CF2 ] ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-C4 a sg:Scene ;
+    rdfs:label "Синтез новых ракурсов"@ru ;
+    sg:sceneNumber 4 ;
+    sg:actionText "Рендерер строит ракурсы под новыми углами; каждый ракурс проверяется по PSNR."@ru ;
+    sg:preconditionQuery """ASK { sg:VIEW-01 sg:viewPsnr ?p . FILTER (?p > 0) }""" ;
+    sg:nextScene sg:SCN-C5 ;
+    sg:transition [ sg:byRule sg:R31 ; sg:toScene sg:SCN-CF3 ] ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-C5 a sg:Scene ;
+    rdfs:label "Клиническая приёмка кейса"@ru ;
+    sg:sceneNumber 5 ;
+    sg:actionText "Хирург-эксперт оценивает ракурсы и ошибку глубины, затем выносится решение о пригодности."@ru ;
+    sg:preconditionQuery """ASK { sg:CASE-114 sg:clinicalFit sg:FitForReview }""" ;
+    sg:transition [ sg:byRule sg:R32 ; sg:toScene sg:SCN-C6 ] ,
+                  [ sg:byRule sg:R33 ; sg:toScene sg:SCN-CF4 ] ;
+    sg:fallbackScene sg:SCN-CF4 ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-C6 a sg:Scene ;
+    rdfs:label "Приёмка хирурга и публикация кейса"@ru ;
+    sg:sceneNumber 6 ;
+    sg:actionText "Зафиксировать согласие хирурга и передать кейс в методическое хранилище."@ru ;
+    sg:preconditionQuery """ASK { sg:CASE-114 sg:surgeonApproved true }""" ;
+    sg:dialogQuestion "Принимает ли хирург-эксперт кейс операции № 114 для обучения?"@ru ;
+    sg:dialogSlot sg:surgeonApproved ;
+    sg:dialogTarget sg:CASE-114 ;
+    sg:nextScene sg:SCN-CEND ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-CEND a sg:Scene ;
+    rdfs:label "Кейс передан в обучение"@ru ;
+    sg:sceneNumber 7 ;
+    sg:actionText "Сохранить кейс и журнал приёмки в методическом хранилище."@ru ;
+    sg:resultText "Учебный кейс операции № 114 опубликован."@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-CF1 a sg:Scene ;
+    rdfs:label "Поле слишком разреженное"@ru ;
+    sg:sceneNumber 8 ;
+    sg:atypicalScene true ;
+    sg:actionText "Переобучить модель с включённой денсификацией и большим числом итераций."@ru ;
+    sg:preconditionQuery """ASK { sg:FIELD-0114 sg:fieldStatus sg:FieldSparse }""" ;
+    sg:resultText "Синтез ракурсов не запускается."@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-CF2 a sg:Scene ;
+    rdfs:label "Дрейф позы камеры"@ru ;
+    sg:sceneNumber 9 ;
+    sg:atypicalScene true ;
+    sg:actionText "Переинициализировать позы по ключевым кадрам и повторить сборку сцены."@ru ;
+    sg:preconditionQuery """ASK { sg:POSE-0114 sg:poseStatus sg:PoseDriftHigh }""" ;
+    sg:resultText "Реконструкция возвращена на этап оценки геометрии."@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-CF3 a sg:Scene ;
+    rdfs:label "Рендер отбракован"@ru ;
+    sg:sceneNumber 10 ;
+    sg:atypicalScene true ;
+    sg:actionText "Не включать ракурс в кейс, показать его PSNR и предложить другой угол."@ru ;
+    sg:preconditionQuery """ASK { sg:VIEW-01 sg:viewStatus sg:ViewRejected }""" ;
+    sg:resultText "Ракурс исключён из кейса."@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .
+
+sg:SCN-CF4 a sg:Scene ;
+    rdfs:label "Кейс не пригоден для обучения"@ru ;
+    sg:sceneNumber 11 ;
+    sg:atypicalScene true ;
+    sg:actionText "Вернуть кейс на доработку: показать ошибку глубины и число принятых ракурсов."@ru ;
+    sg:preconditionQuery """ASK { sg:CASE-114 sg:clinicalFit sg:NotFit }""" ;
+    sg:resultText "Кейс не публикуется."@ru ;
+    sg:created "2026-11-05" ;
+    sg:lastModifiedBy "Недорезов П.И." .

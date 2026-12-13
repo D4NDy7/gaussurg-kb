@@ -590,3 +590,187 @@ WHERE {
        sg:runCacheShare ?c .
   FILTER (?c < 0.8)
 }""" .
+
+# =====================================================================
+#  ПРАВИЛА МЕТОДА РЕКОНСТРУКЦИИ (вторая сцена приёмки)
+# =====================================================================
+sg:CG-ClinicalFit a owl:Class ; rdfs:label "Группа конфликта: клиническая пригодность"@ru .
+
+sg:CP-ClinicalFit a sg:ConflictPolicy ;
+    rdfs:label "Конфликт по клинической пригодности"@ru ;
+    sg:conflictGroup sg:CG-ClinicalFit ;
+    sg:strategy "priority" ;
+    skos:definition "Ошибка глубины важнее числа ракурсов: при расхождении кейс не признаётся пригодным."@ru .
+
+sg:R26 a sg:Rule ;
+    rdfs:label "R26" ;
+    sg:ruleId "R26" ;
+    sg:scope sg:SCN-C2 ;
+    sg:precondition "модель поля получена"@ru ;
+    sg:ruleText "ЕСЛИ гауссовых примитивов не меньше 200000 ТО плотность поля достаточна"@ru ;
+    sg:priority 3 ;
+    sg:specificity 1 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegGaussianDensity ;
+    sg:recommendation "Плотность поля достаточна: можно синтезировать учебные ракурсы"@ru ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?f sg:fieldStatus sg:FieldDense }
+WHERE {
+  ?f a sg:GaussianFieldAsset ;
+     sg:gaussianCount ?g .
+  FILTER (?g >= 200000)
+}""" .
+
+sg:R27 a sg:Rule ;
+    rdfs:label "R27" ;
+    sg:ruleId "R27" ;
+    sg:scope sg:SCN-C2 ;
+    sg:precondition "модель поля получена"@ru ;
+    sg:ruleText "ЕСЛИ гауссовых примитивов меньше 50000 ТО поле разреженное"@ru ;
+    sg:priority 6 ;
+    sg:specificity 1 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegGaussianDensity ;
+    sg:recommendation "Включить денсификацию и переобучить модель: примитивов меньше 50 тысяч"@ru ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?f sg:fieldStatus sg:FieldSparse }
+WHERE {
+  ?f a sg:GaussianFieldAsset ;
+     sg:gaussianCount ?g .
+  FILTER (?g < 50000)
+}""" .
+
+sg:R28 a sg:Rule ;
+    rdfs:label "R28" ;
+    sg:ruleId "R28" ;
+    sg:scope sg:SCN-C3 ;
+    sg:precondition "позы восстановлены"@ru ;
+    sg:ruleText "ЕСЛИ дрейф позы больше 1.5 градуса ТО поза неустойчива"@ru ;
+    sg:priority 6 ;
+    sg:specificity 1 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegPoseDrift ;
+    sg:recommendation "Переинициализировать позы по ключевым кадрам: дрейф больше 1.5 градуса"@ru ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?p sg:poseStatus sg:PoseDriftHigh }
+WHERE {
+  ?p a sg:PoseInitializerModule ;
+     sg:poseDriftDeg ?d .
+  FILTER (?d > 1.5)
+}""" .
+
+sg:R29 a sg:Rule ;
+    rdfs:label "R29" ;
+    sg:ruleId "R29" ;
+    sg:scope sg:SCN-C3 ;
+    sg:precondition "позы восстановлены"@ru ;
+    sg:ruleText "ЕСЛИ дрейф позы не больше 1.5 градуса ТО поза устойчива"@ru ;
+    sg:priority 2 ;
+    sg:specificity 1 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegPoseDrift ;
+    sg:recommendation "Поза устойчива: можно строить новые ракурсы"@ru ;
+    sg:addressee sg:C_MLEngineer ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?p sg:poseStatus sg:PoseStable }
+WHERE {
+  ?p a sg:PoseInitializerModule ;
+     sg:poseDriftDeg ?d .
+  FILTER (?d <= 1.5)
+}""" .
+
+sg:R30 a sg:Rule ;
+    rdfs:label "R30" ;
+    sg:ruleId "R30" ;
+    sg:scope sg:SCN-C4 ;
+    sg:precondition "поле достаточно плотное"@ru ;
+    sg:ruleText "ЕСЛИ PSNR ракурса не ниже 18 дБ И плотность поля достаточна ТО ракурс принят"@ru ;
+    sg:priority 3 ;
+    sg:specificity 2 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:recommendation "Ракурс принят в учебный кейс"@ru ;
+    sg:addressee sg:C_SurgeonExpert ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?v sg:viewStatus sg:ViewAccepted }
+WHERE {
+  ?v a sg:RenderViewAsset ;
+     sg:viewPsnr ?p .
+  ?f a sg:GaussianFieldAsset ;
+     sg:fieldStatus sg:FieldDense .
+  FILTER (?p >= 18.0)
+}""" .
+
+sg:R31 a sg:Rule ;
+    rdfs:label "R31" ;
+    sg:ruleId "R31" ;
+    sg:scope sg:SCN-C4 ;
+    sg:precondition "ракурс построен"@ru ;
+    sg:ruleText "ЕСЛИ PSNR ракурса ниже 18 дБ ТО ракурс отбракован"@ru ;
+    sg:priority 7 ;
+    sg:specificity 1 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:recommendation "Не включать ракурс в кейс: PSNR ниже 18 дБ"@ru ;
+    sg:addressee sg:C_SurgeonExpert ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?v sg:viewStatus sg:ViewRejected }
+WHERE {
+  ?v a sg:RenderViewAsset ;
+     sg:viewPsnr ?p .
+  FILTER (?p < 18.0)
+}""" .
+
+sg:R32 a sg:Rule ;
+    rdfs:label "R32" ;
+    sg:ruleId "R32" ;
+    sg:scope sg:SCN-C5 ;
+    sg:precondition "ракурсы оценены"@ru ;
+    sg:ruleText "ЕСЛИ принято не менее двух ракурсов ТО кейс пригоден для разбора"@ru ;
+    sg:priority 4 ;
+    sg:specificity 1 ;
+    sg:postAction "log_promotion_decision" ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:conflictGroup sg:CG-ClinicalFit ;
+    sg:recommendation "Кейс пригоден для разбора: принято не менее двух ракурсов"@ru ;
+    sg:addressee sg:C_SurgeonExpert ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?c sg:clinicalFit sg:FitForReview }
+WHERE {
+  ?c a sg:TrainingCaseAsset ;
+     sg:acceptedViews ?n .
+  FILTER (?n >= 2)
+}""" .
+
+sg:R33 a sg:Rule ;
+    rdfs:label "R33" ;
+    sg:ruleId "R33" ;
+    sg:scope sg:SCN-C5 ;
+    sg:precondition "метрика глубины получена"@ru ;
+    sg:ruleText "ЕСЛИ ошибка глубины больше 2 мм ТО кейс не пригоден"@ru ;
+    sg:priority 8 ;
+    sg:specificity 2 ;
+    sg:postAction "log_event" ;
+    sg:source sg:C_RegClinicalFitness ;
+    sg:conflictGroup sg:CG-ClinicalFit ;
+    sg:recommendation "Кейс не пригоден: ошибка глубины выше 2 мм, вернуть на доработку"@ru ;
+    sg:addressee sg:C_Supervisor ;
+    sg:ruleStatus "active" ;
+    sg:core """PREFIX sg: <http://example.org/gaussurg#>
+INSERT { ?c sg:clinicalFit sg:NotFit }
+WHERE {
+  ?c a sg:TrainingCaseAsset .
+  ?e a sg:EvaluateStage ;
+     sg:depthErrorMm ?d .
+  FILTER (?d > 2.0)
+}""" .

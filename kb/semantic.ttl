@@ -1091,3 +1091,189 @@ sg:C_IncidentEvent sg:isConditionOf sg:C_Caching .
 sg:C_INC_DVC_002 sg:uses sg:C_MODEL_V3 .
 sg:C_INC_DVC_002 sg:affects sg:C_MetricCacheShare .
 sg:C_INC_DVC_002 sg:isConditionOf sg:C_ModelPromotion .
+
+# =====================================================================
+#  МЕТОД РЕКОНСТРУКЦИИ: поле гауссиан, рендер, позы, клинический разбор
+# =====================================================================
+sg:C_MethodComponent a sg:Concept ;
+    rdfs:label "Компонент метода реконструкции"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Программный модуль, реализующий шаг метода трёхмерной реконструкции."@ru .
+
+sg:C_ModGaussianField a sg:Concept ;
+    rdfs:label "Модуль поля гауссовых примитивов"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Хранит набор трёхмерных гауссиан сцены: положение, масштаб, ориентация, цвет и прозрачность."@ru ;
+    sg:frame sg:GaussianFieldModule .
+
+sg:C_ModRenderer a sg:Concept ;
+    rdfs:label "Рендерер гауссовой сцены"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Строит изображение сцены с произвольной точки зрения по полю гауссовых примитивов."@ru ;
+    sg:frame sg:RenderModule .
+
+sg:C_ModPoseInit a sg:Concept ;
+    rdfs:label "Модуль pose-free инициализации"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Восстанавливает начальные позы камеры по ключевым кадрам без внешней траектории."@ru ;
+    sg:frame sg:PoseInitializerModule .
+
+sg:C_ModDensifier a sg:Concept ;
+    rdfs:label "Модуль денсификации и прунинга"@ru ;
+    sg:conceptGroup "system" ;
+    skos:definition "Добавляет примитивы в недопокрытых областях и удаляет прозрачные или вырожденные."@ru ;
+    sg:frame sg:DensifierModule .
+
+sg:C_GaussianModel a sg:Concept ;
+    rdfs:label "Модель поля гауссовых примитивов"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Обученная сцена: сотни тысяч гауссиан, из которых рендерятся исходные и новые ракурсы."@ru ;
+    sg:frame sg:GaussianFieldAsset .
+
+sg:C_RenderFrame a sg:Concept ;
+    rdfs:label "Синтезированный ракурс"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Кадр, построенный рендерером под углом, которого не было в записи."@ru ;
+    sg:frame sg:RenderViewAsset .
+
+sg:C_TrainingCase a sg:Concept ;
+    rdfs:label "Учебный кейс операции"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Модель поля, набор ракурсов и аннотаций, пригодные для разбора операции и обучения."@ru ;
+    sg:frame sg:TrainingCaseAsset .
+
+sg:C_NovelViewSynthesis a sg:Concept ;
+    rdfs:label "Синтез новых ракурсов"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Построение ракурсов операционного поля, которых не было в исходной записи."@ru ;
+    sg:frame sg:SCN-C4 .
+
+sg:C_ClinicalReview a sg:Concept ;
+    rdfs:label "Клинический разбор операции"@ru ;
+    sg:conceptGroup "process" ;
+    skos:definition "Хирург-эксперт проверяет восстановленную сцену и решает, годится ли кейс для обучения."@ru ;
+    sg:frame sg:SCN-C5 .
+
+sg:C_MetricDepthError a sg:Concept ;
+    rdfs:label "Ошибка глубины, мм"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Среднеквадратичная ошибка восстановленной глубины относительно опорной, в миллиметрах."@ru ;
+    sg:notGreaterThan 2.0 .
+
+sg:C_MetricRenderFps a sg:Concept ;
+    rdfs:label "Скорость рендера, кадр/с"@ru ;
+    sg:conceptGroup "goal" ;
+    skos:definition "Сколько ракурсов в секунду строит рендерер на рабочей станции."@ru ;
+    sg:notLessThan 5.0 .
+
+sg:C_AttrGaussianCount a sg:Concept ;
+    rdfs:label "Число гауссовых примитивов"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Сколько примитивов содержит обученная сцена."@ru ;
+    sg:propertyValue 420000 ;
+    sg:notLessThan 1000 .
+
+sg:C_AttrAcceptedViews a sg:Concept ;
+    rdfs:label "Число принятых ракурсов"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Сколько синтезированных ракурсов прошло порог качества и вошло в учебный кейс."@ru ;
+    sg:propertyValue 2 .
+
+sg:C_AttrDensifyThreshold a sg:Concept ;
+    rdfs:label "Порог денсификации"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Градиент, выше которого примитив делится; типовое значение 0.0002."@ru ;
+    sg:propertyValue 0.0002 ;
+    sg:notGreaterThan 0.01 .
+
+sg:C_RegGaussianDensity a sg:Concept ;
+    rdfs:label "Норматив плотности гауссиан"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Для учебного кейса требуется не менее 200 тысяч примитивов и включённая денсификация."@ru .
+
+sg:C_RegPoseDrift a sg:Concept ;
+    rdfs:label "Допустимый дрейф позы"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Расхождение восстановленной позы с опорной не должно превышать 1.5 градуса."@ru .
+
+sg:C_RegClinicalFitness a sg:Concept ;
+    rdfs:label "Критерий клинической пригодности"@ru ;
+    sg:conceptGroup "rule" ;
+    skos:definition "Кейс пригоден для разбора, если принято не менее двух ракурсов и ошибка глубины не выше 2 мм."@ru .
+
+sg:C_VIEW_01 a sg:Concept ;
+    rdfs:label "Ракурс VIEW-01"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Ракурс, повёрнутый на 15 градусов от исходной оси камеры."@ru .
+
+sg:C_CASE_114 a sg:Concept ;
+    rdfs:label "Кейс операции № 114"@ru ;
+    sg:conceptGroup "information" ;
+    skos:definition "Учебный кейс, собранный из модели поля операции № 114."@ru .
+
+# --- связи метода реконструкции ---
+sg:C_MethodComponent sg:isA sg:C_System .
+sg:C_ModGaussianField sg:isA sg:C_MethodComponent .
+sg:C_ModRenderer sg:isA sg:C_MethodComponent .
+sg:C_ModPoseInit sg:isA sg:C_MethodComponent .
+sg:C_ModDensifier sg:isA sg:C_MethodComponent .
+sg:C_GaussianModel sg:isA sg:C_ModelArtifact .
+sg:C_RenderFrame sg:isA sg:C_InformationArtifact .
+sg:C_TrainingCase sg:isA sg:C_Document .
+sg:C_NovelViewSynthesis sg:isA sg:C_Process .
+sg:C_ClinicalReview sg:isA sg:C_Process .
+
+sg:C_ModGaussianField sg:partOf sg:C_SurgSplatSystem .
+sg:C_ModRenderer sg:partOf sg:C_SurgSplatSystem .
+sg:C_ModPoseInit sg:partOf sg:C_SurgSplatSystem .
+sg:C_ModDensifier sg:partOf sg:C_SurgSplatSystem .
+sg:C_NovelViewSynthesis sg:partOf sg:C_ExperimentLifecycle .
+sg:C_ClinicalReview sg:partOf sg:C_ExperimentLifecycle .
+
+sg:C_ModGaussianField sg:automates sg:C_TrainStage .
+sg:C_ModDensifier sg:automates sg:C_TrainStage .
+sg:C_ModRenderer sg:automates sg:C_NovelViewSynthesis .
+sg:C_ModPoseInit sg:automates sg:C_ConvertStage .
+
+sg:C_ModGaussianField sg:creates sg:C_GaussianModel .
+sg:C_ModRenderer sg:creates sg:C_RenderFrame .
+sg:C_ModPoseInit sg:creates sg:C_PoseFile .
+sg:C_TrainStage sg:creates sg:C_GaussianModel .
+sg:C_NovelViewSynthesis sg:creates sg:C_RenderFrame .
+
+sg:C_ModDensifier sg:uses sg:C_GaussianModel .
+sg:C_ModDensifier sg:uses sg:C_AttrDensifyThreshold .
+sg:C_ModRenderer sg:uses sg:C_GaussianModel .
+sg:C_NovelViewSynthesis sg:uses sg:C_GaussianModel .
+sg:C_EvaluateStage sg:uses sg:C_RenderFrame .
+sg:C_EvaluateStage sg:uses sg:C_GaussianModel .
+sg:C_ClinicalReview sg:uses sg:C_RenderFrame .
+sg:C_ClinicalReview sg:uses sg:C_TrainingCase .
+sg:C_Methodist sg:uses sg:C_TrainingCase .
+
+sg:C_TrainStage sg:precedes sg:C_NovelViewSynthesis .
+sg:C_NovelViewSynthesis sg:precedes sg:C_EvaluateStage .
+sg:C_EvaluateStage sg:precedes sg:C_ClinicalReview .
+sg:C_ClinicalReview sg:precedes sg:C_SupervisorReview .
+
+sg:C_SurgeonExpert sg:performs sg:C_ClinicalReview .
+sg:C_ClinicalReview sg:affects sg:C_GoalModelQuality .
+
+sg:C_EvaluateStage sg:hasProperty sg:C_MetricDepthError .
+sg:C_GaussianModel sg:hasProperty sg:C_AttrGaussianCount .
+sg:C_TrainingCase sg:hasProperty sg:C_AttrAcceptedViews .
+sg:C_RenderFrame sg:hasProperty sg:C_MetricPSNR .
+sg:C_GoalModelQuality sg:hasProperty sg:C_MetricDepthError .
+sg:C_GoalModelQuality sg:hasProperty sg:C_MetricRenderFps .
+
+sg:C_RegGaussianDensity sg:regulates sg:C_TrainStage .
+sg:C_RegGaussianDensity sg:constrains sg:C_GaussianModel .
+sg:C_RegPoseDrift sg:regulates sg:C_ConvertStage .
+sg:C_RegPoseDrift sg:constrains sg:C_PoseFile .
+sg:C_RegClinicalFitness sg:regulates sg:C_ClinicalReview .
+sg:C_RegClinicalFitness sg:constrains sg:C_TrainingCase .
+
+sg:C_VIEW_01 sg:instanceOf sg:C_RenderFrame .
+sg:C_CASE_114 sg:instanceOf sg:C_TrainingCase .
+sg:C_VIEW_01 sg:isConditionOf sg:C_ClinicalReview .
+sg:C_CASE_114 sg:isConditionOf sg:C_ClinicalReview .

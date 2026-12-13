@@ -87,7 +87,14 @@ def render() -> None:
         run = None
 
     col1, col2, col3, col4 = st.columns(4)
+    fresh = st.checkbox(
+        "Пересчитать выводы перед запуском (правила сработают в сценах)",
+        value=True,
+        key="scenario_reset",
+    )
     if col1.button("Запустить сценарий", type="primary", width="stretch"):
+        if fresh:
+            app.reset_derived()
         run = runner.start(scenario, app.author)
         st.session_state[run_key] = run
         st.session_state["scenario_log"] = []

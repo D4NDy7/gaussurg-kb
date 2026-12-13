@@ -99,3 +99,9 @@ def test_delete_reports_dangling_references(app):
     assert report["incoming"], "на клип ссылается стадия prepare"
     notes = app.frames.run_if_removed(SG["CLIP-24-005"])
     assert notes, "IF-REMOVED должен найти зависимые данные"
+
+def test_shacl_rejects_sparse_gaussian_field(app):
+    ok, messages = app.set_slot(SG["FIELD-0114"], SG.gaussianCount, "500")
+    assert not ok, "меньше 1000 примитивов должно отклоняться"
+    assert any("1000" in message for message in messages)
+    assert int(app.store.one(SG["FIELD-0114"], SG.gaussianCount)) == 420000
