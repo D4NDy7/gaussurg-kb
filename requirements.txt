@@ -1,0 +1,12 @@
+# Ядро работы с графом знаний
+rdflib>=7.0
+owlrl>=7.0
+pyshacl>=0.25
+
+# Интерфейс и визуализация
+streamlit>=1.38
+streamlit-agraph>=0.0.45
+pandas>=2.1
+
+# Тесты
+pytest>=8.0
