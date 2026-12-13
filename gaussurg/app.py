@@ -35,7 +35,6 @@ DERIVED_SLOTS = [
     SG.reportStatus,
     SG.runStatus,
     SG.cacheClass,
-    SG.framesFingerprint,
 ]
 
 
@@ -73,6 +72,12 @@ class KnowledgeApp:
         self.scenario = ScenarioRunner(self.store, self)
         self._inference_depth = 0
         self.last_rebuild: list[StepReport] = []
+        # при старте вывод пересчитывается в памяти, чтобы экраны сразу показывали
+        # выведенные статусы; в файлы при этом ничего не пишется
+        try:
+            self.engine.run_forward(save=False, trace_name="startup")
+        except Exception:  # noqa: BLE001 - база может быть ещё неполной
+            pass
 
     # ==================================================================
     # Перезагрузка и сохранение

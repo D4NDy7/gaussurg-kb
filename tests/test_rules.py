@@ -31,6 +31,7 @@ def test_forward_chaining_builds_long_chain(app):
 
 
 def test_conflict_is_resolved_by_priority(app):
+    app.reset_derived()
     result = app.engine.run_forward(trace_name="pytest_conflict")
     conflicts = [c for cycle in result.cycles for c in cycle.conflicts]
     assert conflicts, "при равенстве метрик R14 и R15 должны конфликтовать"
@@ -122,6 +123,20 @@ def test_new_rule_is_validated_and_added(app):
     assert app.engine.rule_by_id("R25") is not None
     conflicts = app.engine.conflicts_with_existing(good_core, exclude=rule.iri)
     assert conflicts, "новое правило пишет тот же слот, что R17 и R18"
+
+
+def test_recommendations_are_produced_with_basis(app):
+    app.reset_derived()
+    result = app.engine.run_forward(trace_name="pytest_rec")
+    assert result.recommendations, "правила должны выдавать рекомендации"
+    rules = {item["rule"] for item in result.recommendations}
+    assert "R15" in rules or "R14" in rules
+    for item in result.recommendations:
+        assert item["text"], "у рекомендации должен быть текст"
+        assert item["addressee"], "у рекомендации должен быть адресат"
+        assert item["rule_text"], "нужно основание — словесная форма правила"
+    trace = result.trace_path.read_text(encoding="utf-8")
+    assert "РЕКОМЕНДАЦИИ ПО ИТОГАМ ВЫВОДА" in trace
 
 
 def test_trace_file_is_written(app):

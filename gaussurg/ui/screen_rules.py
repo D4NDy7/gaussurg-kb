@@ -130,6 +130,29 @@ def render() -> None:
                 st.caption(f"Трасса сохранена: {result.trace_path}")
 
             conclusions = result.conclusions
+            recommendations = getattr(result, "recommendations", [])
+            if recommendations:
+                last = recommendations[-1]
+                st.markdown("### Рекомендация")
+                st.success(last["text"])
+                st.caption(
+                    f"**Кому:** {last['addressee'] or 'пользователю'} · "
+                    f"**Правило:** {last['rule']} — {last['rule_text']} · "
+                    f"**Факты:** {last['basis'] or '—'}"
+                )
+                if len(recommendations) > 1:
+                    with st.expander("Все рекомендации прогона", expanded=False):
+                        show_table(
+                            [
+                                {
+                                    "Правило": item["rule"],
+                                    "Рекомендация": item["text"],
+                                    "Кому": item["addressee"],
+                                    "Основание": item["rule_text"],
+                                }
+                                for item in recommendations
+                            ]
+                        )
             if conclusions:
                 st.markdown("**Заключения последнего вывода**")
                 options = [" — ".join(triple) for triple in conclusions]
@@ -267,6 +290,17 @@ def render() -> None:
                 "Словесная форма A → B",
                 placeholder="ЕСЛИ PSNR ниже 18 ТО версия отклонена",
             )
+            recommendation = st.text_input(
+                "Рекомендация пользователю",
+                placeholder="Не публиковать кейс и переобучить модель",
+            )
+            addressee_options = {
+                concept.label: concept.iri
+                for concept in app.semnet.concepts(group="role")
+            }
+            addressee_label = st.selectbox(
+                "Кому адресована рекомендация", list(addressee_options)
+            )
             core = st.text_area(
                 "Ядро A → B (SPARQL Update)",
                 height=180,
@@ -319,6 +353,8 @@ def render() -> None:
                         priority=int(priority),
                         specificity=int(specificity),
                         source=sources[source_label],
+                        recommendation=recommendation,
+                        addressee=addressee_options[addressee_label],
                     )
                     app.rebuild(f"добавлено правило {rule.rule_id}")
                     st.success(f"Правило {rule.rule_id} добавлено, вывод перезапущен")

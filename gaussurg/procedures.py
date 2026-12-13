@@ -30,7 +30,8 @@ def _new_event(app: Any, title: str, detail: str = "") -> URIRef:
     graph.add((iri, SG.artifactPath, Literal(detail)))
     graph.add((iri, SG.created, Literal(datetime.now().strftime("%Y-%m-%d"))))
     graph.add((iri, SG.lastModifiedBy, Literal("демон")))
-    app.store.save("frames")
+    if app.store.auto_save:
+        app.store.save("frames")
     return iri
 
 
@@ -69,7 +70,8 @@ def recompute_fingerprint(
     digest = hashlib.sha1(f"{source}|{total}|{used}".encode("utf-8")).hexdigest()[:16]
     graph.remove((subject, SG.framesFingerprint, None))
     graph.add((subject, SG.framesFingerprint, Literal(digest)))
-    app.store.save("frames")
+    if app.store.auto_save:
+        app.store.save("frames")
     return f"IF-ADDED recompute_fingerprint: отпечаток набора = {digest}"
 
 
@@ -89,7 +91,8 @@ def check_data_contract(
     ok = int(flows) == expected
     graph.remove((subject, SG.contractReady, None))
     graph.add((subject, SG.contractReady, Literal(ok, datatype=XSD.boolean)))
-    app.store.save("frames")
+    if app.store.auto_save:
+        app.store.save("frames")
     verdict = "выполнен" if ok else "нарушен"
     return (
         f"IF-ADDED check_data_contract: потоков {flows}, ожидалось {expected}, "
@@ -114,7 +117,8 @@ def apply_champion_alias(
         graph.add((alias, SG.aliasVersion, version))
     if psnr is not None:
         graph.add((alias, SG.aliasPsnr, psnr))
-    app.store.save("frames")
+    if app.store.auto_save:
+        app.store.save("frames")
     return (
         f"IF-ADDED apply_champion_alias: champion → версия {version}, "
         f"PSNR {psnr}"
@@ -164,7 +168,8 @@ def estimate_cache_effect(
     saved = round(total * float(share), 1)
     graph.remove((subject, SG.cacheHitEstimate, None))
     graph.add((subject, SG.cacheHitEstimate, Literal(saved)))
-    app.store.save("frames")
+    if app.store.auto_save:
+        app.store.save("frames")
     return (
         f"IF-NEEDED estimate_cache_effect: при доле кэша {float(share):.2f} "
         f"экономия {saved} с из {round(total, 1)} с"
@@ -194,7 +199,8 @@ def estimate_recovery_time(
     seconds = round(_interpolate(float(share)), 1)
     graph.remove((subject, SG.expectedRecoveryS, None))
     graph.add((subject, SG.expectedRecoveryS, Literal(seconds)))
-    app.store.save("frames")
+    if app.store.auto_save:
+        app.store.save("frames")
     return (
         f"IF-NEEDED estimate_recovery_time: при доле кэша {float(share):.2f} "
         f"восстановление ≈ {seconds} с (таблица E3)"
@@ -205,19 +211,24 @@ def estimate_recovery_time(
 # Постусловия N продукционных правил
 # ======================================================================
 def log_event(app: Any, subject: URIRef, predicate: URIRef, value: Any) -> str | None:
-    """Записать событие правила в журнал прогона."""
+    """Записать событие правила в журнал прогона (панель «Что изменилось»)."""
     title = f"Событие правила {app.store.label(subject)}"
-    detail = str(value) if value is not None else ""
-    _new_event(app, title, detail)
-    return f"постусловие log_event: записано событие «{title}»"
+    detail = str(value) if value is not None else "постусловие правила"
+    app.journal.add("Постусловие", title, detail, source="правило")
+    return f"постусловие log_event: событие «{title}» записано в журнал"
 
 
 def log_promotion_decision(
     app: Any, subject: URIRef, predicate: URIRef, value: Any
 ) -> str | None:
-    """Записать основание решения о продвижении в карточку модели."""
+    """Записать основание решения о продвижении в журнал и карточку модели."""
     rule = app.store.label(subject)
-    _new_event(app, f"Основание решения по правилу {rule}", str(value or ""))
+    app.journal.add(
+        "Постусловие",
+        f"Основание решения по правилу {rule}",
+        str(value or "решение записано"),
+        source="правило",
+    )
     return f"постусловие log_promotion_decision: основание записано ({rule})"
 
 

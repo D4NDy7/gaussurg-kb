@@ -44,6 +44,8 @@ class Rule:
     source: URIRef | None
     conflict_group: URIRef | None
     status: str = "active"
+    recommendation: str = ""
+    addressee: URIRef | None = None
     head: list[tuple] = field(default_factory=list)
     body: list[tuple] = field(default_factory=list)
     filters: list[str] = field(default_factory=list)
@@ -73,6 +75,7 @@ class TraceResult:
     seconds: float
     trace_path: Path | None = None
     explanations: dict[str, list[dict]] = field(default_factory=dict)
+    recommendations: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -263,6 +266,8 @@ def parse_rule(iri: URIRef, store: KnowledgeStore) -> Rule:
         source=store.one(iri, SG.source),
         conflict_group=store.one(iri, SG.conflictGroup),
         status=str(store.one(iri, SG.ruleStatus, Literal("active")) or "active"),
+        recommendation=str(store.one(iri, SG.recommendation, Literal("")) or ""),
+        addressee=store.one(iri, SG.addressee),
         head=parse_terms(insert_text, prefixes),
         body=parse_terms(body_text, prefixes),
         filters=filters,
@@ -396,8 +401,10 @@ class InferenceEngine:
         start = datetime.now()
         self.trace = []
         self.provenance.clear()
+        self.last_recommendations: list[dict] = []
         fired: list[str] = []
         conclusions: list[tuple[str, str, str]] = []
+        recommendations: list[dict] = []
 
         rules = self.rules_for_scope(scope) if scope is not None else self.rules()
         tried: set[tuple[str, tuple]] = set()
@@ -503,11 +510,25 @@ class InferenceEngine:
                 matches=match_counts.get(key, 1),
             )
             self.trace.append(cycle)
+            if rule.recommendation:
+                recommendations.append(
+                    {
+                        "rule": rule.rule_id,
+                        "text": rule.recommendation,
+                        "rule_text": rule.rule_text,
+                        "addressee": self.store.label(rule.addressee)
+                        if rule.addressee
+                        else "",
+                        "bindings": cycle.bindings,
+                        "basis": "; ".join(" — ".join(t) for t in cycle.added[:3]),
+                    }
+                )
             if self._post_action(rule):
                 cycle.added.append(("—", "постусловие", rule.post_action))
 
         if save:
             self.store.save("frames")
+        self.last_recommendations = recommendations
         seconds = (datetime.now() - start).total_seconds()
         trace_path = self.save_trace(trace_name)
         return TraceResult(
@@ -518,6 +539,7 @@ class InferenceEngine:
             seconds=seconds,
             trace_path=trace_path,
             explanations={k: self.explain_by_provenance(k) for k in []},
+            recommendations=recommendations,
         )
 
     def _head_satisfied(self, rule: Rule, binding: dict[str, Node]) -> bool:
@@ -651,6 +673,15 @@ class InferenceEngine:
                         f"  конфликт: {conflict['subject']} — {conflict['predicate']} "
                         f"пишут {', '.join(conflict['rules'])}; "
                         f"стратегия {conflict.get('policy', 'priority')}\n"
+                    )
+            if getattr(self, "last_recommendations", None):
+                fh.write("\nРЕКОМЕНДАЦИИ ПО ИТОГАМ ВЫВОДА\n")
+                for item in self.last_recommendations:
+                    fh.write(
+                        f"  {item['text']} "
+                        f"(кому: {item['addressee'] or 'пользователю'}; "
+                        f"основание: правило {item['rule']} — {item['rule_text']}; "
+                        f"факты: {item['basis']})\n"
                     )
             fh.write("=" * 72 + "\n")
         (self.log_dir / f"trace_{name}.json").write_text(
@@ -1054,6 +1085,8 @@ class InferenceEngine:
         specificity: int,
         source: URIRef | None,
         conflict_group: URIRef | None = None,
+        recommendation: str = "",
+        addressee: URIRef | None = None,
         author: str = DEFAULT_KB_AUTHOR,
     ) -> Rule:
         ok, message = self.validate_core(core)
@@ -1079,6 +1112,10 @@ class InferenceEngine:
             graph.add((iri, SG.source, source))
         if conflict_group is not None:
             graph.add((iri, SG.conflictGroup, conflict_group))
+        if recommendation:
+            graph.add((iri, SG.recommendation, Literal(recommendation, lang="ru")))
+        if addressee is not None:
+            graph.add((iri, SG.addressee, addressee))
         self.store.save("rules")
         return parse_rule(iri, self.store)
 

@@ -203,6 +203,16 @@ def render() -> None:
                 )
                 for triple in last.added[:8]:
                     st.code(" — ".join(triple), language="text")
+            run_recommendations = runner.recommendations.get(run) or []
+            if run_recommendations:
+                st.markdown("**Рекомендация по итогам прогона**")
+                last_recommendation = run_recommendations[-1]
+                st.success(last_recommendation["text"])
+                st.caption(
+                    f"Кому: {last_recommendation['addressee'] or 'пользователю'} · "
+                    f"правило {last_recommendation['rule']} · "
+                    f"основание: {last_recommendation['basis'] or last_recommendation['rule_text']}"
+                )
 
     st.divider()
     if app.last_rebuild:

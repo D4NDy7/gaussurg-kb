@@ -32,6 +32,12 @@ sg:CONFIG-QUICK a sg:ConfigArtifact ;
     sg:created "2026-10-08" ;
     sg:lastModifiedBy "Недорезов П.И." .
 
+sg:CacheCold a sg:StatusValue ;
+    rdfs:label "кэш холодный"@ru .
+
+sg:CacheHot a sg:StatusValue ;
+    rdfs:label "кэш горячий"@ru .
+
 sg:Cholec80Dataset a owl:Class ;
     rdfs:label "Датасет Cholec80"@ru ;
     sg:frameKind "object" ;
@@ -69,6 +75,9 @@ sg:DatasetArtifact a owl:Class ;
     sg:semanticConcept sg:C_FreeSurgsDataset ;
     rdfs:subClassOf sg:Artifact .
 
+sg:DecisionKeep a sg:StatusValue ;
+    rdfs:label "оставить кандидатом"@ru .
+
 sg:DecisionPromote a sg:StatusValue ;
     rdfs:label "продвинуть версию"@ru .
 
@@ -84,29 +93,17 @@ sg:DvcConnector a owl:Class ;
     sg:semanticConcept sg:C_ExtDvc ;
     rdfs:subClassOf sg:SystemModule .
 
-sg:EV-6c809bdf a sg:EventLogArtifact ;
-    rdfs:label "Основание решения по правилу R15"@ru ;
-    sg:artifactPath "log_promotion_decision" ;
-    sg:created "2026-12-13" ;
-    sg:lastModifiedBy "демон" .
-
-sg:EV-8bc93397 a sg:EventLogArtifact ;
-    rdfs:label "Событие правила R11"@ru ;
-    sg:artifactPath "log_event" ;
-    sg:created "2026-12-13" ;
-    sg:lastModifiedBy "демон" .
-
-sg:EV-93a07129 a sg:EventLogArtifact ;
-    rdfs:label "Событие правила R08"@ru ;
-    sg:artifactPath "log_event" ;
-    sg:created "2026-12-13" ;
-    sg:lastModifiedBy "демон" .
-
 sg:EndoscopeCamera a owl:Class ;
     rdfs:label "Эндоскопическая камера"@ru ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_EndoscopeCamera ;
     rdfs:subClassOf sg:PhysicalDevice .
+
+sg:EventLogArtifact a owl:Class ;
+    rdfs:label "Запись журнала событий"@ru ;
+    sg:frameKind "object" ;
+    sg:semanticConcept sg:C_Document ;
+    rdfs:subClassOf sg:Artifact .
 
 sg:Frame a owl:Class ;
     rdfs:label "Фрейм"@ru ;
@@ -146,7 +143,6 @@ sg:MODEL-v1 a sg:ModelVersion ;
     sg:modelSsim 0.7554 ;
     sg:promoted true ;
     sg:promotionReason "no champion yet; 'psnr'=19.1819 becomes the reference" ;
-    sg:reportStatus sg:ReportApproved ;
     sg:supervisorApproved true ;
     sg:versionNumber 1 .
 
@@ -160,7 +156,6 @@ sg:MODEL-v2 a sg:ModelVersion ;
     sg:modelSsim 0.7813 ;
     sg:promoted true ;
     sg:promotionReason "'psnr' +2.3602 reaches the 0.01 threshold (19.1819 -> 21.5421)" ;
-    sg:reportStatus sg:ReportApproved ;
     sg:semanticConcept sg:C_MODEL_V2 ;
     sg:supervisorApproved true ;
     sg:versionNumber 2 .
@@ -174,9 +169,7 @@ sg:MODEL-v3 a sg:ModelVersion ;
     sg:modelPsnr 21.5421 ;
     sg:modelSsim 0.7813 ;
     sg:promoted false ;
-    sg:promotionDecision sg:DecisionKeep ;
     sg:promotionReason "'psnr' delta +0.0000 does not reach the 0.01 threshold (21.5421 -> 21.5421)" ;
-    sg:reportStatus sg:ReportPending ;
     sg:semanticConcept sg:C_MODEL_V3 ;
     sg:supervisorApproved false ;
     sg:versionNumber 3 .
@@ -206,8 +199,7 @@ sg:REG-FULL a sg:RegisterStage ;
     sg:modelName "surgsplat-freesurgs" ;
     sg:previousStage sg:EVAL-FULL ;
     sg:stageDurationS 2.4 ;
-    sg:stageEnv "mlops" ;
-    sg:stageStatus sg:StatusOk .
+    sg:stageEnv "mlops" .
 
 sg:REG-QUICK a sg:RegisterStage ;
     rdfs:label "register быстрого профиля"@ru ;
@@ -218,8 +210,7 @@ sg:REG-QUICK a sg:RegisterStage ;
     sg:modelName "surgsplat-freesurgs" ;
     sg:previousStage sg:EVAL-QUICK ;
     sg:stageDurationS 1.9 ;
-    sg:stageEnv "mlops" ;
-    sg:stageStatus sg:StatusOk .
+    sg:stageEnv "mlops" .
 
 sg:REPORT-CONTROL a sg:ControlReportArtifact ;
     rdfs:label "Отчёт по переходным процессам"@ru ;
@@ -229,26 +220,28 @@ sg:REPORT-CONTROL a sg:ControlReportArtifact ;
 
 sg:RUN-FULL-01 a sg:RunInstance ;
     rdfs:label "Прогон полного профиля"@ru ;
-    sg:cacheClass sg:CacheHot ;
     sg:created "2026-10-09" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:runCacheShare 0.8 ;
-    sg:runStatus sg:RunReadyForReport ;
     sg:semanticConcept sg:C_RUN_FULL .
 
 sg:RUN-QUICK-01 a sg:RunInstance ;
     rdfs:label "Прогон быстрого профиля"@ru ;
-    sg:cacheClass sg:CacheCold ;
     sg:created "2026-10-08" ;
     sg:lastModifiedBy "Недорезов П.И." ;
-    sg:runCacheShare 0.0 ;
-    sg:runStatus sg:RunReadyForReport .
+    sg:runCacheShare 0.0 .
 
 sg:RegistryModule a owl:Class ;
     rdfs:label "Модуль реестра"@ru ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_Registry ;
     rdfs:subClassOf sg:MlopsContour .
+
+sg:ReportApproved a sg:StatusValue ;
+    rdfs:label "отчёт утверждён"@ru .
+
+sg:ReportPending a sg:StatusValue ;
+    rdfs:label "отчёт ждёт утверждения"@ru .
 
 sg:RunBlocked a sg:StatusValue ;
     rdfs:label "прогон заблокирован"@ru .
@@ -258,6 +251,9 @@ sg:RunContextModule a owl:Class ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_RunContext ;
     rdfs:subClassOf sg:MlopsContour .
+
+sg:RunReadyForReport a sg:StatusValue ;
+    rdfs:label "прогон готов к отчёту"@ru .
 
 sg:SIT-CacheLost a sg:Situation ;
     rdfs:label "Потеря кэша DVC"@ru ;
@@ -292,6 +288,9 @@ sg:StageRunnerModule a owl:Class ;
 
 sg:StatusFailed a sg:StatusValue ;
     rdfs:label "провалена"@ru .
+
+sg:StatusOk a sg:StatusValue ;
+    rdfs:label "выполнена"@ru .
 
 sg:StatusReady a sg:StatusValue ;
     rdfs:label "готова"@ru .
@@ -854,7 +853,6 @@ sg:versionNumber a owl:DatatypeProperty ;
 
 sg:CONV-FULL a sg:ConvertStage ;
     rdfs:label "convert полного профиля"@ru ;
-    sg:contractReady true ;
     sg:created "2026-10-09" ;
     sg:dataId "5" ;
     sg:flowBackend "raft" ;
@@ -863,12 +861,10 @@ sg:CONV-FULL a sg:ConvertStage ;
     sg:previousStage sg:DEPTH-FULL ;
     sg:sceneId "24" ;
     sg:stageDurationS 58.4 ;
-    sg:stageEnv "freesurgs" ;
-    sg:stageStatus sg:StatusOk .
+    sg:stageEnv "freesurgs" .
 
 sg:CONV-QUICK a sg:ConvertStage ;
     rdfs:label "convert быстрого профиля"@ru ;
-    sg:contractReady true ;
     sg:created "2026-10-08" ;
     sg:dataId "5" ;
     sg:flowBackend "raft" ;
@@ -877,14 +873,7 @@ sg:CONV-QUICK a sg:ConvertStage ;
     sg:previousStage sg:DEPTH-QUICK ;
     sg:sceneId "24" ;
     sg:stageDurationS 30.3 ;
-    sg:stageEnv "freesurgs" ;
-    sg:stageStatus sg:StatusOk .
-
-sg:CacheCold a sg:StatusValue ;
-    rdfs:label "кэш холодный"@ru .
-
-sg:CacheHot a sg:StatusValue ;
-    rdfs:label "кэш горячий"@ru .
+    sg:stageEnv "freesurgs" .
 
 sg:CheckpointArtifact a owl:Class ;
     rdfs:label "Чекпоинт модели"@ru ;
@@ -914,7 +903,6 @@ sg:DEPTH-FULL a sg:DepthStage ;
     sg:previousStage sg:PREP-FULL ;
     sg:stageDurationS 28.7 ;
     sg:stageEnv "surgsplat" ;
-    sg:stageStatus sg:StatusOk ;
     sg:stageTimeoutS 3600 .
 
 sg:DEPTH-QUICK a sg:DepthStage ;
@@ -926,11 +914,7 @@ sg:DEPTH-QUICK a sg:DepthStage ;
     sg:previousStage sg:PREP-QUICK ;
     sg:stageDurationS 15.2 ;
     sg:stageEnv "surgsplat" ;
-    sg:stageStatus sg:StatusOk ;
     sg:stageTimeoutS 3600 .
-
-sg:DecisionKeep a sg:StatusValue ;
-    rdfs:label "оставить кандидатом"@ru .
 
 sg:DevOpsRole a owl:Class ;
     rdfs:label "DevOps-инженер"@ru ;
@@ -947,11 +931,9 @@ sg:EVAL-FULL a sg:EvaluateStage ;
     sg:finalSsim 0.7813 ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:metricsPoints 7 ;
-    sg:metricsReady true ;
     sg:previousStage sg:TRAIN-FULL ;
     sg:stageDurationS 2.2 ;
-    sg:stageEnv "mlops" ;
-    sg:stageStatus sg:StatusOk .
+    sg:stageEnv "mlops" .
 
 sg:EVAL-QUICK a sg:EvaluateStage ;
     rdfs:label "evaluate быстрого профиля"@ru ;
@@ -962,11 +944,9 @@ sg:EVAL-QUICK a sg:EvaluateStage ;
     sg:finalSsim 0.7554 ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:metricsPoints 2 ;
-    sg:metricsReady true ;
     sg:previousStage sg:TRAIN-QUICK ;
     sg:stageDurationS 1.8 ;
-    sg:stageEnv "mlops" ;
-    sg:stageStatus sg:StatusOk .
+    sg:stageEnv "mlops" .
 
 sg:GpuNode a owl:Class ;
     rdfs:label "GPU-ускоритель"@ru ;
@@ -1002,32 +982,27 @@ sg:PREP-FULL a sg:PrepareStage ;
     rdfs:label "prepare полного профиля"@ru ;
     sg:consumesArtifact sg:CLIP-24-005 ;
     sg:created "2026-10-08" ;
-    sg:framesFingerprint "7c41ab9d02f5e118" ;
+    sg:framesFingerprint "2b8474b998ef5ed4" ;
     sg:framesTotal 60 ;
     sg:framesUsed 60 ;
     sg:inputDir "data/raw/cholec80/video24_clip005/images" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:maxFrames 0 ;
     sg:stageDurationS 2.4 ;
-    sg:stageEnv "mlops" ;
-    sg:stageStatus sg:StatusOk .
+    sg:stageEnv "mlops" .
 
 sg:PREP-QUICK a sg:PrepareStage ;
     rdfs:label "prepare быстрого профиля"@ru ;
     sg:consumesArtifact sg:CLIP-24-005 ;
     sg:created "2026-10-08" ;
-    sg:framesFingerprint "9500e0c307351c28" ;
+    sg:framesFingerprint "a13778ad0492dd74" ;
     sg:framesTotal 60 ;
     sg:framesUsed 32 ;
     sg:inputDir "data/raw/cholec80/video24_clip005/images" ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:maxFrames 32 ;
     sg:stageDurationS 2.1 ;
-    sg:stageEnv "mlops" ;
-    sg:stageStatus sg:StatusOk .
-
-sg:ReportPending a sg:StatusValue ;
-    rdfs:label "отчёт ждёт утверждения"@ru .
+    sg:stageEnv "mlops" .
 
 sg:SurgicalTower a owl:Class ;
     rdfs:label "Лапароскопическая стойка"@ru ;
@@ -1039,7 +1014,6 @@ sg:TRAIN-FULL a sg:TrainStage ;
     rdfs:label "train полного профиля"@ru ;
     sg:checkpointCount 2 ;
     sg:created "2026-10-09" ;
-    sg:evalGridEnough true ;
     sg:iterations 30000 ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:previousStage sg:CONV-FULL ;
@@ -1047,7 +1021,6 @@ sg:TRAIN-FULL a sg:TrainStage ;
     sg:seed 6666 ;
     sg:shDegree 3 ;
     sg:stageEnv "freesurgs" ;
-    sg:stageStatus sg:StatusOk ;
     sg:stageTimeoutS 21600 ;
     sg:trainDurationS 4558.3 .
 
@@ -1055,7 +1028,6 @@ sg:TRAIN-QUICK a sg:TrainStage ;
     rdfs:label "train быстрого профиля"@ru ;
     sg:checkpointCount 2 ;
     sg:created "2026-10-08" ;
-    sg:evalGridEnough true ;
     sg:iterations 5000 ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:previousStage sg:CONV-QUICK ;
@@ -1063,7 +1035,6 @@ sg:TRAIN-QUICK a sg:TrainStage ;
     sg:seed 6666 ;
     sg:shDegree 3 ;
     sg:stageEnv "freesurgs" ;
-    sg:stageStatus sg:StatusOk ;
     sg:stageTimeoutS 3600 ;
     sg:trainDurationS 694.9 .
 
@@ -1102,17 +1073,11 @@ sg:MetricsArtifact a owl:Class ;
     sg:semanticConcept sg:C_MetricsJson ;
     rdfs:subClassOf sg:Artifact .
 
-sg:ReportApproved a sg:StatusValue ;
-    rdfs:label "отчёт утверждён"@ru .
-
 sg:RunInstance a owl:Class ;
     rdfs:label "Прогон эксперимента"@ru ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_RunEvent ;
     rdfs:subClassOf sg:Artifact .
-
-sg:RunReadyForReport a sg:StatusValue ;
-    rdfs:label "прогон готов к отчёту"@ru .
 
 sg:SupervisorRole a owl:Class ;
     rdfs:label "Научный руководитель"@ru ;
@@ -1124,12 +1089,6 @@ sg:ChampionAlias a owl:Class ;
     rdfs:label "Алиас champion"@ru ;
     sg:frameKind "object" ;
     sg:semanticConcept sg:C_ChampionAlias ;
-    rdfs:subClassOf sg:Artifact .
-
-sg:EventLogArtifact a owl:Class ;
-    rdfs:label "Запись журнала событий"@ru ;
-    sg:frameKind "object" ;
-    sg:semanticConcept sg:C_Document ;
     rdfs:subClassOf sg:Artifact .
 
 sg:ClipArtifact a owl:Class ;
@@ -1223,9 +1182,6 @@ sg:EvaluateStage a owl:Class ;
     sg:lastModifiedBy "Недорезов П.И." ;
     sg:semanticConcept sg:C_EvaluateStage ;
     rdfs:subClassOf sg:MetaStage .
-
-sg:StatusOk a sg:StatusValue ;
-    rdfs:label "выполнена"@ru .
 
 sg:ModelVersion a owl:Class ;
     rdfs:label "Версия модели"@ru ;

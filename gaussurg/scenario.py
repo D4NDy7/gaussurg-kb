@@ -38,6 +38,8 @@ class ScenarioRunner:
     def __init__(self, store: Any, app: Any) -> None:
         self.store = store
         self.app = app
+        #: рекомендации, выданные правилами в ходе прогона
+        self.recommendations: dict[URIRef, list[dict]] = {}
 
     # ==================================================================
     # Чтение сценариев
@@ -95,6 +97,7 @@ class ScenarioRunner:
     def start(self, scenario: URIRef, author: str = "оператор") -> URIRef:
         graph = self.store.frames
         run = SG[f"RUN-{uuid.uuid4().hex[:6]}"]
+        self.recommendations[run] = []
         first = self.store.one(scenario, SG.firstScene)
         graph.add((run, RDF.type, SG.ScenarioRun))
         graph.add(
@@ -190,6 +193,10 @@ class ScenarioRunner:
         )
         result.fired = list(dict.fromkeys(engine_result.fired))
         result.added = list(engine_result.conclusions)
+        if engine_result.recommendations:
+            self.recommendations.setdefault(run, []).extend(
+                engine_result.recommendations
+            )
         if result.fired:
             result.log.append(f"сработали правила: {', '.join(result.fired)}")
         else:
@@ -317,6 +324,7 @@ class ScenarioRunner:
             graph.remove(triple)
         for triple in list(graph.triples((None, None, run))):
             graph.remove(triple)
+        self.recommendations.pop(run, None)
         self.store.save("frames")
         self.app.journal.add(
             "Сценарий", f"Прогон {self.store.label(run)} сброшен", " "

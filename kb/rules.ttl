@@ -31,6 +31,12 @@ sg:specificity a owl:DatatypeProperty ; rdfs:label "специфичность"@
 sg:source a owl:ObjectProperty ; rdfs:label "источник требования"@ru ; rdfs:domain sg:Rule .
 sg:conflictGroup a owl:ObjectProperty ; rdfs:label "группа конфликта"@ru ; rdfs:domain sg:Rule .
 sg:ruleStatus a owl:DatatypeProperty ; rdfs:label "статус правила"@ru ; rdfs:domain sg:Rule ; rdfs:range xsd:string .
+sg:recommendation a owl:DatatypeProperty ;
+    rdfs:label "рекомендация пользователю"@ru ;
+    rdfs:domain sg:Rule ;
+    rdfs:range xsd:string ;
+    skos:definition "Что сделать по итогам срабатывания правила."@ru .
+sg:addressee a owl:ObjectProperty ; rdfs:label "кому адресована рекомендация"@ru ; rdfs:domain sg:Rule .
 
 sg:ConflictPolicy a owl:Class ; rdfs:label "Стратегия разрешения конфликта"@ru .
 sg:strategy a owl:DatatypeProperty ; rdfs:label "стратегия"@ru ; rdfs:range xsd:string .
@@ -68,6 +74,8 @@ WHERE {
 sg:R02 a sg:Rule ;
     rdfs:label "R02" ;
     sg:ruleId "R02" ;
+    sg:recommendation "Отклонить клип и запросить запись не короче 8 кадров"@ru ;
+    sg:addressee sg:C_Investigator ;
     sg:scope sg:SCN-2 ;
     sg:precondition "клип получен"@ru ;
     sg:ruleText "ЕСЛИ кадров меньше 8 ТО стадия prepare провалена"@ru ;
@@ -135,6 +143,8 @@ WHERE {
 sg:R05 a sg:Rule ;
     rdfs:label "R05" ;
     sg:ruleId "R05" ;
+    sg:recommendation "Остановить конвертацию и пересобрать поток: контракт SCARED нарушен"@ru ;
+    sg:addressee sg:C_MLEngineer ;
     sg:scope sg:SCN-4 ;
     sg:precondition "карты глубины получены"@ru ;
     sg:ruleText "ЕСЛИ число потоков не равно кадрам минус один ТО контракт нарушен и стадия провалена"@ru ;
@@ -219,6 +229,8 @@ WHERE {
 sg:R23 a sg:Rule ;
     rdfs:label "R23" ;
     sg:ruleId "R23" ;
+    sg:recommendation "Прервать обучение по таймауту, сохранить чекпоинты и увеличить timeout_s"@ru ;
+    sg:addressee sg:C_MLEngineer ;
     sg:scope sg:SCN-5 ;
     sg:precondition "обучение запущено"@ru ;
     sg:ruleText "ЕСЛИ время обучения больше таймаута ТО стадия train провалена"@ru ;
@@ -263,6 +275,8 @@ WHERE {
 sg:R10 a sg:Rule ;
     rdfs:label "R10" ;
     sg:ruleId "R10" ;
+    sg:recommendation "Остановить регистрацию версии: в логе нет точек оценки, перезапустить evaluate"@ru ;
+    sg:addressee sg:C_MLEngineer ;
     sg:scope sg:SCN-6 ;
     sg:precondition "лог обучения существует"@ru ;
     sg:ruleText "ЕСЛИ в логе нет точек оценки ТО стадия evaluate провалена"@ru ;
@@ -344,6 +358,8 @@ WHERE {
 sg:R13 a sg:Rule ;
     rdfs:label "R13" ;
     sg:ruleId "R13" ;
+    sg:recommendation "Продвинуть первую версию: чемпиона ещё нет, назначить алиас champion"@ru ;
+    sg:addressee sg:C_MLEngineer ;
     sg:scope sg:SCN-7 ;
     sg:precondition "версия зарегистрирована"@ru ;
     sg:ruleText "ЕСЛИ чемпиона ещё не было ТО версия продвигается"@ru ;
@@ -363,6 +379,8 @@ WHERE {
 sg:R14 a sg:Rule ;
     rdfs:label "R14" ;
     sg:ruleId "R14" ;
+    sg:recommendation "Продвинуть кандидата: прирост метрики достиг min_delta, назначить алиас champion"@ru ;
+    sg:addressee sg:C_MLEngineer ;
     sg:scope sg:SCN-7 ;
     sg:precondition "метрики кандидата и чемпиона известны"@ru ;
     sg:ruleText "ЕСЛИ PSNR кандидата не хуже PSNR чемпиона ТО решение продвинуть"@ru ;
@@ -387,6 +405,8 @@ WHERE {
 sg:R15 a sg:Rule ;
     rdfs:label "R15" ;
     sg:ruleId "R15" ;
+    sg:recommendation "Не продвигать кандидата: прирост меньше min_delta, чемпион остаётся прежним"@ru ;
+    sg:addressee sg:C_Supervisor ;
     sg:scope sg:SCN-7 ;
     sg:precondition "порог min_delta известен"@ru ;
     sg:ruleText "ЕСЛИ прирост меньше min_delta ТО оставить кандидатом"@ru ;
@@ -413,6 +433,8 @@ WHERE {
 sg:R16 a sg:Rule ;
     rdfs:label "R16" ;
     sg:ruleId "R16" ;
+    sg:recommendation "Не продвигать кандидата: он хуже чемпиона, оставить прежний алиас champion"@ru ;
+    sg:addressee sg:C_Supervisor ;
     sg:scope sg:SCN-7 ;
     sg:precondition "метрики кандидата и чемпиона известны"@ru ;
     sg:ruleText "ЕСЛИ PSNR кандидата хуже чемпиона ТО оставить кандидатом"@ru ;
@@ -440,6 +462,8 @@ WHERE {
 sg:R17 a sg:Rule ;
     rdfs:label "R17" ;
     sg:ruleId "R17" ;
+    sg:recommendation "Передать отчёт как утверждённый: версия продвинута и утверждена руководителем"@ru ;
+    sg:addressee sg:C_Supervisor ;
     sg:scope sg:SCN-8 ;
     sg:precondition "решение о продвижении объявлено"@ru ;
     sg:ruleText "ЕСЛИ версия продвинута И утверждена руководителем ТО отчёт утверждён"@ru ;
@@ -459,6 +483,8 @@ WHERE {
 sg:R18 a sg:Rule ;
     rdfs:label "R18" ;
     sg:ruleId "R18" ;
+    sg:recommendation "Запросить у научного руководителя утверждение выводов эксперимента"@ru ;
+    sg:addressee sg:C_Investigator ;
     sg:scope sg:SCN-8 ;
     sg:precondition "решение о продвижении объявлено"@ru ;
     sg:ruleText "ЕСЛИ выводы не утверждены ТО отчёт ждёт утверждения"@ru ;
@@ -480,6 +506,8 @@ WHERE {
 sg:R19 a sg:Rule ;
     rdfs:label "R19" ;
     sg:ruleId "R19" ;
+    sg:recommendation "Прогон готов к отчёту: выгрузить метрики и трассы в расчётно-пояснительную записку"@ru ;
+    sg:addressee sg:C_Investigator ;
     sg:scope sg:SCN-9 ;
     sg:precondition "все стадии выполнены"@ru ;
     sg:ruleText "ЕСЛИ каждая из шести стадий выполнена ТО прогон готов к отчёту"@ru ;
@@ -503,6 +531,8 @@ WHERE {
 sg:R20 a sg:Rule ;
     rdfs:label "R20" ;
     sg:ruleId "R20" ;
+    sg:recommendation "Остановить прогон и показать проваленную стадию"@ru ;
+    sg:addressee sg:C_Investigator ;
     sg:scope sg:SCN-9 ;
     sg:precondition "хотя бы одна стадия провалена"@ru ;
     sg:ruleText "ЕСЛИ есть проваленная стадия ТО прогон заблокирован"@ru ;
@@ -522,6 +552,8 @@ WHERE {
 sg:R21 a sg:Rule ;
     rdfs:label "R21" ;
     sg:ruleId "R21" ;
+    sg:recommendation "Кэш горячий: повторные прогоны запускать без пересчёта стадий"@ru ;
+    sg:addressee sg:C_DevOpsEngineer ;
     sg:scope sg:SCN-9 ;
     sg:precondition "доля кэша известна"@ru ;
     sg:ruleText "ЕСЛИ доля кэшированных стадий не меньше 0.8 ТО кэш горячий"@ru ;
@@ -541,6 +573,8 @@ WHERE {
 sg:R22 a sg:Rule ;
     rdfs:label "R22" ;
     sg:ruleId "R22" ;
+    sg:recommendation "Кэш холодный: проверить зависимости стадий перед повторным прогоном"@ru ;
+    sg:addressee sg:C_DevOpsEngineer ;
     sg:scope sg:SCN-9 ;
     sg:precondition "доля кэша известна"@ru ;
     sg:ruleText "ЕСЛИ доля кэшированных стадий меньше 0.8 ТО кэш холодный"@ru ;
