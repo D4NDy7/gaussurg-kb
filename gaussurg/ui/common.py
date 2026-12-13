@@ -42,8 +42,17 @@ def render_graph(
     hierarchical: bool = False,
     directed: bool = True,
     key: str = "graph",
+    spring_length: int = 420,
+    show_edge_labels: bool = False,
+    width: int = 1150,
+    level_separation: int = 220,
+    node_spacing: int = 260,
 ) -> Any:
-    """Нарисовать граф и вернуть идентификатор выбранной вершины."""
+    """Нарисовать граф и вернуть идентификатор выбранной вершины.
+
+    spring_length задаёт расстояние между вершинами (в пикселях): для больших
+    сетей его увеличивают, иначе подписи перекрываются и граф не читается.
+    """
     from streamlit_agraph import Config, Edge, Node, agraph
 
     if not nodes:
@@ -57,7 +66,7 @@ def render_graph(
             title=node.get("title", ""),
             color=node.get("color") or "#97C2FC",
             shape=node.get("shape", "dot"),
-            size=node.get("size", 18),
+            size=node.get("size", 14),
         )
         for node in nodes
     ]
@@ -74,18 +83,58 @@ def render_graph(
             options["arrows"] = edge["arrows"]
         ag_edges.append(Edge(source=edge["source"], target=edge["target"], **options))
 
+    # отталкивание и длина пружины: главные настройки читаемости vis-network
+    physics_options = {
+        "enabled": physics,
+        "solver": "barnesHut",
+        "barnesHut": {
+            "gravitationalConstant": -22000,
+            "centralGravity": 0.06,
+            "springLength": spring_length,
+            "springConstant": 0.012,
+            "damping": 0.15,
+            "avoidOverlap": 1.0,
+        },
+        "stabilization": {"enabled": True, "iterations": 900, "updateInterval": 25},
+        "minVelocity": 0.4,
+    }
     config = Config(
         height=height,
-        width=1000,
+        width=width,
         directed=directed,
-        physics=physics,
+        physics=physics_options,
         hierarchical=hierarchical,
         nodeHighlightBehavior=True,
         highlightColor="#F7A7A6",
         collapsible=False,
         backgroundColor="#FFFFFF",
         node={"labelProperty": "label"},
-        link={"labelProperty": "label", "renderLabel": bool(ag_edges)},
+        nodes={
+            "font": {
+                "size": 15,
+                "face": "DejaVu Sans",
+                "strokeWidth": 4,
+                "strokeColor": "#FFFFFF",
+            },
+            "borderWidth": 1,
+        },
+        edges={
+            "smooth": {"enabled": False},
+            "color": {"opacity": 0.5, "highlight": "#2F5FD0"},
+            "width": 1,
+        },
+        interaction={
+            "hover": True,
+            "hoverConnectedEdges": True,
+            "navigationButtons": True,
+            "tooltipDelay": 120,
+            "zoomView": True,
+        },
+        link={"labelProperty": "label", "renderLabel": show_edge_labels},
+        levelSeparation=level_separation,
+        nodeSpacing=node_spacing,
+        treeSpacing=max(node_spacing, 300),
+        direction="UD",
     )
     return agraph(ag_nodes, ag_edges, config)
 

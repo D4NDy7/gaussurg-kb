@@ -148,19 +148,20 @@ def semantic_fragment(app: KnowledgeApp) -> None:
         )
     for node, (x, y) in positions.items():
         concept = model[URIRef(str(node))]
-        text = "\n".join(textwrap.wrap(concept.label, 18))
+        text = "\n".join(textwrap.wrap(concept.label, 15))
+        lines = text.count("\n") + 1
         _box(
             ax,
             x,
             y,
             text,
             GROUP_COLORS.get(concept.group, "#DDDDDD"),
-            width=2.05,
-            height=0.86 if "\n" in text else 0.62,
-            font=7.6,
+            width=2.15,
+            height=0.62 + 0.26 * (lines - 1),
+            font=7.4,
         )
-    ax.set_xlim(-3.2, 18.3)
-    ax.set_ylim(-3.2, 3.2)
+    ax.set_xlim(-3.2, 18.4)
+    ax.set_ylim(-3.2, 3.4)
     ax.set_title(
         "Рисунок 1 — Фрагмент семантической сети SurgSplat: стадии контура, "
         "их артефакты, участники и норматив (серые стрелки — «предшествует»)",

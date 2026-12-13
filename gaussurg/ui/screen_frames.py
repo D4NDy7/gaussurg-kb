@@ -282,12 +282,29 @@ def render() -> None:
 
     # ==================================================================
     with tabs[5]:
-        data = frames.graph_data(include_instances=True)
+        control_left, control_right, control_far = st.columns(3)
+        include_instances = control_far.checkbox(
+            "Показывать экземпляры",
+            value=False,
+            key="frames_show_instances",
+        )
+        data = frames.graph_data(include_instances=include_instances)
+        spacing = control_left.slider(
+            "Расстояние между фреймами, px", 250, 900, 620, 20, key="frames_spacing"
+        )
+        hierarchical = control_right.checkbox(
+            "Иерархическая раскладка (AKO сверху вниз)",
+            value=True,
+            key="frames_hier",
+        )
         node = render_graph(
             data["nodes"],
             data["edges"],
-            height=560,
-            hierarchical=False,
+            height=700,
+            spring_length=spacing,
+            hierarchical=hierarchical,
+            level_separation=260,
+            node_spacing=max(260, spacing // 2),
             key="frames_graph",
         )
         st.caption(

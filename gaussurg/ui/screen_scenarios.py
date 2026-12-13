@@ -125,7 +125,14 @@ def render() -> None:
 
     # ---------------- схема сценария ----------------
     data = _scene_graph(app, scenario, info, fired_ids)
-    render_graph(data["nodes"], data["edges"], height=430, physics=False, key="scene_graph")
+    render_graph(
+        data["nodes"],
+        data["edges"],
+        height=470,
+        physics=False,
+        show_edge_labels=True,
+        key="scene_graph",
+    )
     st.caption(
         "Синяя сцена — текущая, зелёные — пройденные, оранжевые — нетипичные, "
         "пунктирные переходы ещё не выбирались правилами."

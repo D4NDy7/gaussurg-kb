@@ -64,7 +64,7 @@ def render() -> None:
                 options=list(relation_labels),
                 default=[
                     key
-                    for key in ["isA", "instanceOf", "hasProperty", "performs", "creates", "uses"]
+                    for key in ["isA", "instanceOf", "creates"]
                     if key in relation_labels
                 ],
                 format_func=lambda k, labels=relation_labels: labels.get(k, k),
@@ -72,13 +72,29 @@ def render() -> None:
             )
 
         data = concept_graph_data(app, groups, selected_relations)
+        graph_left, graph_right, graph_far = st.columns([2, 2, 2])
+        spacing = graph_left.slider(
+            "Расстояние между вершинами, px", 300, 1000, 620, 20, key="sem_spacing"
+        )
+        show_labels = graph_right.checkbox(
+            "Подписи связей", value=False, key="sem_edge_labels"
+        )
+        graph_height = graph_far.slider(
+            "Высота графа, px", 420, 900, 700, 40, key="sem_height"
+        )
         selected = render_graph(
             data["nodes"],
             data["edges"],
-            height=540,
+            height=graph_height,
+            spring_length=spacing,
+            show_edge_labels=show_labels,
             key="sem_graph",
         )
-        st.caption(f"Вершин: {len(data['nodes'])} · связей: {len(data['edges'])}")
+        st.caption(
+            f"Вершин: {len(data['nodes'])} · связей: {len(data['edges'])}. "
+            "Если граф плотный, увеличьте расстояние, выключите подписи связей и "
+            "оставьте 2–3 типа отношений; колесо мыши — масштаб, перетаскивание — сдвиг."
+        )
         if selected:
             st.session_state["sem_selected"] = selected
 
@@ -192,7 +208,13 @@ def render() -> None:
             st.write(" → ".join(stored["visited"]))
 
             data = concept_graph_data(app, list(GROUPS), [], visited=stored["visited"])
-            render_graph(data["nodes"], data["edges"], height=420, key="path_graph")
+            render_graph(
+                data["nodes"],
+                data["edges"],
+                height=480,
+                spring_length=560,
+                key="path_graph",
+            )
 
         st.caption(
             "Поиск в ширину и в глубину реализован вручную в модуле gaussurg/semnet.py: "
