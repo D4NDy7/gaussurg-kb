@@ -70,4 +70,4 @@ GROUP_COLORS = {
     "system": "#20A4B8",
 }
 
-DEFAULT_KB_AUTHOR = os.environ.get("GAUSSURG_AUTHOR", "Петров А.С.")
+DEFAULT_KB_AUTHOR = os.environ.get("GAUSSURG_AUTHOR", "Недорезов П.И.")

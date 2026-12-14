@@ -16,7 +16,7 @@ from rdflib import Literal, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from .changelog import ChangeLog
-from .config import DEFAULT_KB_AUTHOR, GROUPS, LOG_DIR, SG
+from .config import DEFAULT_KB_AUTHOR, GRAPH_FILES, GROUPS, LOG_DIR, SG
 from .frames import FrameModel, FrameModelError
 from .procedures import PROCEDURES
 from .rules import InferenceEngine, InferenceError
@@ -232,6 +232,46 @@ class KnowledgeApp:
                 f"AKO → {self.store.label(frame_parent)}",
             )
         return concept, frame_cls
+
+    def delete_concept(self, concept: URIRef) -> dict:
+        """Удалить вершину сети, её фрейм-прототип и все ссылки на них."""
+        label = self.store.label(concept)
+        linked = self.store.one(concept, SG.frame)
+        frame_cls = URIRef(str(linked)) if linked is not None else None
+        incoming = self.store.dangling_references(concept)
+        if frame_cls is not None:
+            self.frames.run_if_removed(frame_cls)
+
+        removed = 0
+        for graph_name in GRAPH_FILES:
+            graph = self.store.graph(graph_name)
+            nodes = [concept] if frame_cls is None else [concept, frame_cls]
+            for node in nodes:
+                for triple in list(graph.triples((node, None, None))):
+                    graph.remove(triple)
+                    removed += 1
+                for triple in list(graph.triples((None, None, node))):
+                    graph.remove(triple)
+                    removed += 1
+        self.store.save()
+
+        detail = f"удалено триплетов: {removed}"
+        if frame_cls is not None:
+            detail += f"; вместе с фреймом-прототипом «{self.store.label(frame_cls)}»"
+        self.journal.add(
+            "Семантическая сеть",
+            f"Удалена вершина «{label}»",
+            detail,
+            status="warn",
+            triples=incoming[:8],
+        )
+        return {
+            "concept": concept,
+            "label": label,
+            "frame": frame_cls,
+            "incoming": incoming,
+            "removed": removed,
+        }
 
     # ==================================================================
     # Фреймы

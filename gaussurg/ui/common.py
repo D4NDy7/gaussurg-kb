@@ -56,7 +56,7 @@ def build_graph_html(
     show_edge_labels: bool = False,
     level_separation: int = 220,
     node_spacing: int = 260,
-    font_size: int = 17,
+    font_size: int = 30,
     fit: bool = True,
 ) -> str:
     """Собрать HTML с vis-network: ширина 100%, крупные подписи, перенос строк."""
@@ -273,7 +273,12 @@ def change_panel(app: KnowledgeApp, limit: int = 12) -> None:
 # ======================================================================
 # Таблицы
 # ======================================================================
-def show_table(rows: list[dict], columns: list[str] | None = None) -> None:
+def show_table(
+    rows: list[dict],
+    columns: list[str] | None = None,
+    *,
+    height: int | str = "auto",
+) -> None:
     if not rows:
         st.info("Нет данных.")
         return
@@ -281,7 +286,7 @@ def show_table(rows: list[dict], columns: list[str] | None = None) -> None:
     if columns:
         present = [c for c in columns if c in frame.columns]
         frame = frame[present]
-    st.dataframe(frame, width="stretch", hide_index=True)
+    st.dataframe(frame, width="stretch", hide_index=True, height=height)
 
 
 def show_issues(issues: list, key_prefix: str = "issues") -> None:

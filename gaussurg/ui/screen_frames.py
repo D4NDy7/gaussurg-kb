@@ -49,12 +49,15 @@ def render() -> None:
     # ==================================================================
     with tabs[0]:
         left, right = st.columns([1, 2])
-        with left:
+        with left.container(height="stretch"):
             st.markdown("**Дерево классов по AKO**")
-            show_table(walk(tree))
-            st.caption(f"Классов: {len(frames.frame_classes())} · экземпляров: {len(frames.all_instances())}")
+            st.caption(
+                f"Классов: {len(frames.frame_classes())} · "
+                f"экземпляров: {len(frames.all_instances())}"
+            )
+            show_table(walk(tree), height="stretch")
 
-        with right:
+        with right.container(height="stretch"):
             labels = list(class_options)
             default = None
             if st.session_state.get("frames_selected"):
@@ -297,7 +300,7 @@ def render() -> None:
             key="frames_branch",
         )
         font_size = control_mid.slider(
-            "Размер подписей, pt", 12, 26, 15, 1, key="frames_font"
+            "Размер подписей, pt", 12, 60, 30, 1, key="frames_font"
         )
         include_instances = control_right.checkbox(
             "Экземпляры",
@@ -309,7 +312,7 @@ def render() -> None:
             root=branch_options[branch_label],
         )
         spacing = st.slider(
-            "Расстояние между фреймами, px", 120, 500, 220, 10,
+            "Расстояние между фреймами, px", 120, 1000, 550, 10,
             key="frames_spacing",
         )
         node = render_graph(

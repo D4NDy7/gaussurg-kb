@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 from rdflib import URIRef
 
-from ..config import GROUP_COLORS, GROUPS
+from ..config import GROUP_COLORS, GROUPS, SG
 from ..semnet import SemanticNetwork
 from .common import (
     concept_graph_data,
@@ -77,13 +77,13 @@ def render() -> None:
             "Расстояние между вершинами, px", 300, 1000, 680, 20, key="sem_spacing"
         )
         font_size = graph_mid.slider(
-            "Размер подписей, pt", 12, 30, 18, 1, key="sem_font"
+            "Размер подписей, pt", 12, 60, 30, 1, key="sem_font"
         )
         show_labels = graph_right.checkbox(
             "Подписи связей", value=False, key="sem_edge_labels"
         )
         graph_height = graph_far.slider(
-            "Высота графа, px", 420, 1000, 760, 10, key="sem_height"
+            "Высота графа, px", 420, 1000, 1000, 10, key="sem_height"
         )
         selected = render_graph(
             data["nodes"],
@@ -341,6 +341,56 @@ def render() -> None:
                 "Словарь отношений задаёт для каждой связи группы области определения и "
                 "области значений, обратное имя и транзитивность."
             )
+
+        st.divider()
+        st.markdown("**Удаление вершины**")
+        delete_options = concept_options(app)
+        if not delete_options:
+            st.info("Понятий нет.")
+        else:
+            chosen = st.selectbox(
+                "Удаляемая вершина", list(delete_options), key="del_concept"
+            )
+            concept_iri = URIRef(delete_options[chosen])
+            incoming = app.store.dangling_references(concept_iri)
+            linked = app.store.one(concept_iri, SG.frame)
+            st.warning(
+                f"На вершину ссылаются {len(incoming)} триплетов. "
+                "Вместе с вершиной будут удалены все эти ссылки"
+                + (
+                    f" и фрейм-прототип «{store().label(linked)}»."
+                    if linked is not None
+                    else "."
+                )
+            )
+            if incoming:
+                show_table(
+                    [
+                        {
+                            "Откуда": store().label(s),
+                            "Связь": store().label(p),
+                            "Куда": store().label(o),
+                        }
+                        for s, p, o in incoming[:15]
+                    ]
+                )
+            confirm = st.checkbox(
+                "Подтверждаю удаление вершины и всех ссылок на неё",
+                key="del_concept_confirm",
+            )
+            if st.button(
+                "Удалить вершину",
+                type="secondary",
+                disabled=not confirm,
+                key="del_concept_button",
+            ):
+                try:
+                    report = app.delete_concept(concept_iri)
+                    app.rebuild(f"удалена вершина «{report['label']}»")
+                    st.success(f"Вершина «{report['label']}» удалена")
+                    st.rerun()
+                except Exception as exc:  # noqa: BLE001
+                    st.error(str(exc))
 
     st.divider()
     report = app.last_rebuild

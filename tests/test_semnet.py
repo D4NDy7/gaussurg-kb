@@ -60,6 +60,23 @@ def test_add_vertex_and_relation_are_persisted(app):
     assert (concept, SG.performs, SG.C_TrainStage) in app.store.semantic
 
 
+def test_delete_vertex_removes_links_and_prototype(app):
+    concept, frame_cls = app.add_concept_with_frame(
+        "Оператор роботизированной стойки", "role", "", SG.C_ClinicalParticipant
+    )
+    ok, problems = app.add_relation(concept, SG.performs, SG.C_TrainStage)
+    assert ok, problems
+    report = app.delete_concept(concept)
+    assert report["frame"] == frame_cls
+    assert report["incoming"], "ссылка на фрейм-прототип должна попасть в отчёт"
+    # после перезагрузки из файлов ни вершины, ни прототипа, ни ссылок нет
+    app.reload()
+    assert (concept, None, None) not in app.store.semantic
+    assert (None, None, concept) not in app.store.semantic
+    assert (frame_cls, None, None) not in app.store.frames
+    assert (None, None, frame_cls) not in app.store.frames
+
+
 def test_validation_catches_broken_network(app):
     # изолированная вершина без связей
     iris = app.add_concept("Одинокое понятие", "role", "Ни с чем не связано.")
