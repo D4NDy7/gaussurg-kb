@@ -17,3 +17,4 @@ logs/journal.txt
 # временные файлы Word
 ~$*
 *.docx
+!docs/пояснительная_записка.docx
